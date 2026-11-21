@@ -429,7 +429,7 @@ export default function MapPage({
                             <p className="mt-1 text-xs text-slate-500">La vista inicial muestra solamente contingencias activas.</p>
                         </div>
                         <button type="button" onClick={reset} className="text-xs font-semibold text-blue-700 hover:text-blue-900">
-                            Reiniciar mapa
+                            Limpiar filtros
                         </button>
                     </div>
 

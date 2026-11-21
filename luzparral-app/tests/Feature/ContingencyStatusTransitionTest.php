@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Enums\UserRole;
 use App\Models\Commune;
 use App\Models\Contingency;
+use App\Models\ContingencyImpact;
 use App\Models\Feeder;
+use App\Models\SupplyPoint;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -120,6 +122,30 @@ class ContingencyStatusTransitionTest extends TestCase
         $operator = User::factory()->create(['role' => UserRole::Operator]);
         $contingency = $this->createContingency('in_progress');
 
+        foreach ([
+            ['suffix' => '001', 'affected_at' => '2026-09-16 10:00:00', 'outage_minutes' => 150],
+            ['suffix' => '002', 'affected_at' => '2026-09-16 11:00:00', 'outage_minutes' => 90],
+        ] as $impactData) {
+            $supplyPoint = SupplyPoint::query()->create([
+                'synthetic_code' => 'SYN-SP-RESTORE-'.$impactData['suffix'],
+                'customer_code' => 'SYN-CL-RESTORE-'.$impactData['suffix'],
+                'commune_id' => $contingency->commune_id,
+                'feeder_id' => $contingency->feeder_id,
+                'latitude' => -36.1400000,
+                'longitude' => -71.8200000,
+                'criticality' => 'normal',
+                'active' => true,
+                'installed_at' => '2024-01-01',
+            ]);
+
+            ContingencyImpact::query()->create([
+                'contingency_id' => $contingency->id,
+                'supply_point_id' => $supplyPoint->id,
+                'status' => 'affected',
+                'affected_at' => $impactData['affected_at'],
+            ]);
+        }
+
         $this->actingAs($operator)
             ->patch(route('contingencies.status.update', $contingency), [
                 'current_status' => 'in_progress',
@@ -133,6 +159,24 @@ class ContingencyStatusTransitionTest extends TestCase
             'status' => 'restored',
             'restored_at' => '2026-09-16 12:30:00',
         ]);
+        $this->assertDatabaseHas('contingency_impacts', [
+            'contingency_id' => $contingency->id,
+            'status' => 'restored',
+            'restored_at' => '2026-09-16 12:30:00',
+            'outage_minutes' => 150,
+        ]);
+        $this->assertDatabaseHas('contingency_impacts', [
+            'contingency_id' => $contingency->id,
+            'status' => 'restored',
+            'restored_at' => '2026-09-16 12:30:00',
+            'outage_minutes' => 90,
+        ]);
+
+        $this->actingAs($operator)
+            ->get('/dashboard?range=all')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('metrics.restored', 2)
+                ->where('metrics.averageMinutes', 120));
 
         CarbonImmutable::setTestNow('2026-09-16 13:00:00');
 
@@ -149,6 +193,7 @@ class ContingencyStatusTransitionTest extends TestCase
             'status' => 'closed',
             'restored_at' => '2026-09-16 12:30:00',
         ]);
+        $this->assertDatabaseCount('contingency_impacts', 2);
         $this->assertDatabaseCount('contingency_history', 2);
     }
 

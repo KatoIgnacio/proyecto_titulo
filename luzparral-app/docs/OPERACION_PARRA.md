@@ -1,7 +1,8 @@
 # Operación de SIGCEL en Parra
 
 Esta guía concentra los controles posteriores al despliegue de SIGCEL. Está
-orientada al staging académico en `8004` y a la futura producción en `8003`.
+orientada al staging académico en `8004` y a la producción publicada en
+`https://parra.chillan.ubiobio.cl/sigcel`, cuyo contenedor utiliza `8003`.
 No sustituye las políticas institucionales ni autoriza el uso de datos reales.
 
 ## Alcance y responsabilidades
@@ -10,8 +11,8 @@ Los scripts del repositorio permiten comprobar aplicación, base de datos,
 esquema, redes, puertos, persistencia lógica y respaldos sin mostrar secretos.
 La Universidad debe resolver o confirmar por separado:
 
-- el alcance de red desde el que se permite acceder a `8004` y `8003`;
-- la publicación mediante HTTPS y su certificado;
+- el alcance de red desde el que se permite acceder a staging `8004`;
+- la operación del proxy HTTPS y su certificado para `/sigcel`;
 - una copia de respaldos fuera del mismo servidor;
 - la ventana autorizada para reiniciar el servidor completo;
 - responsables, retención definitiva y canal formal de incidentes.
@@ -113,9 +114,11 @@ custodia siguen pendientes de una decisión institucional.
 3. Si falla MySQL, revisar `database.sh status`; nunca publicar `3306`.
 4. Si el servidor responde por SSH pero no desde el navegador, comprobar el
    acceso mediante túnel. No cambiar a un puerto no asignado.
-5. Registrar fecha, entorno, imagen, síntoma, identificador de diagnóstico,
+5. En producción, comprobar que ninguna redirección salga de `/sigcel` y que
+   los recursos estáticos se obtengan bajo el mismo prefijo.
+6. Registrar fecha, entorno, imagen, síntoma, identificador de diagnóstico,
    acciones y resultado.
-6. Escalar a la Universidad cuando el problema sea ingreso de red, DNS, HTTPS,
+7. Escalar a la Universidad cuando el problema sea ingreso de red, DNS, HTTPS,
    certificado, reinicio del host o suspensión de la cuenta.
 
 Para acceso temporal autorizado desde un equipo con SSH:

@@ -28,7 +28,10 @@ class DeploymentPackageTest extends TestCase
         $this->assertStringContainsString('DB_DATABASE=sigcel_staging', $contents);
         $this->assertStringContainsString('APP_URL=http://parra.chillan.ubiobio.cl:8004', $contents);
         $this->assertStringContainsString('DB_DATABASE=sigcel_production', $production);
-        $this->assertStringContainsString('APP_URL=http://parra.chillan.ubiobio.cl:8003', $production);
+        $this->assertStringContainsString('APP_URL=https://parra.chillan.ubiobio.cl/sigcel', $production);
+        $this->assertStringContainsString('ASSET_URL=https://parra.chillan.ubiobio.cl/sigcel', $production);
+        $this->assertStringContainsString('SESSION_PATH=/sigcel', $production);
+        $this->assertStringContainsString('SESSION_SECURE_COOKIE=true', $production);
         $this->assertStringContainsString('MYSQL_ROOT_PASSWORD=REEMPLAZAR_', $mysql);
         $this->assertStringContainsString('MYSQL_STAGING_DATABASE=sigcel_staging', $mysql);
         $this->assertStringContainsString('MYSQL_PRODUCTION_DATABASE=sigcel_production', $mysql);
@@ -47,7 +50,10 @@ class DeploymentPackageTest extends TestCase
         $this->assertStringContainsString('--env-file "$application_environment_file"', $contents);
         $this->assertStringContainsString('--network "$network_name"', $contents);
         $this->assertStringContainsString(':/var/www/html/storage', $contents);
-        $this->assertStringContainsString('APP_URL debe utilizar el puerto', $contents);
+        $this->assertStringContainsString('APP_URL debe utilizar el puerto $host_port para staging', $contents);
+        $this->assertStringContainsString('APP_URL de production debe ser https://parra.chillan.ubiobio.cl/sigcel', $contents);
+        $this->assertStringContainsString('ASSET_URL debe coincidir con APP_URL en production', $contents);
+        $this->assertStringContainsString('SESSION_PATH debe ser /sigcel en production', $contents);
         $this->assertStringContainsString('SESSION_LIFETIME debe ser un numero de hasta 60 minutos', $contents);
         $this->assertStringContainsString('SESSION_SECURE_COOKIE debe ser true', $contents);
         $this->assertStringContainsString('PASSWORD_RESET_ENABLED', $contents);
@@ -148,7 +154,8 @@ class DeploymentPackageTest extends TestCase
         $this->assertStringContainsString('Estado de ejecución en Parra', $handoff);
         $this->assertStringContainsString('puerto asignado `8004`', $handoff);
         $this->assertStringContainsString('puerto `8004`', $deployment);
-        $this->assertStringContainsString('puerto `8003`', $deployment);
+        $this->assertStringContainsString('contenedor escucha en `8003`', $deployment);
+        $this->assertStringContainsString('https://parra.chillan.ubiobio.cl/sigcel', $deployment);
         $this->assertStringContainsString('https://embed.windy.com', $handoff);
         $this->assertStringContainsString('persistencia después de reiniciar', $handoff);
         $this->assertStringContainsString('importación controlada', $handoff);
@@ -230,5 +237,19 @@ class DeploymentPackageTest extends TestCase
         $this->assertStringContainsString('no convierte `8004` en acceso público', $contents);
         $this->assertStringContainsString('reiniciar el servidor completo', $contents);
         $this->assertStringContainsString('Las contraseñas, archivos `.env`, claves SSH', $contents);
+    }
+
+    public function test_application_is_prepared_for_the_sigcel_subdirectory(): void
+    {
+        $provider = (string) file_get_contents(base_path('app/Providers/AppServiceProvider.php'));
+        $routes = (string) file_get_contents(base_path('routes/web.php'));
+        $shell = (string) file_get_contents(base_path('resources/views/app.blade.php'));
+        $assets = (string) file_get_contents(base_path('resources/js/assetUrl.ts'));
+
+        $this->assertStringContainsString('URL::forceRootUrl($applicationUrl)', $provider);
+        $this->assertStringContainsString("redirect()->route('login')", $routes);
+        $this->assertStringNotContainsString("Route::redirect('/', '/login')", $routes);
+        $this->assertStringContainsString('meta name="asset-base-url"', $shell);
+        $this->assertStringContainsString('meta[name="asset-base-url"]', $assets);
     }
 }

@@ -373,7 +373,7 @@ export default function Index({ filters, referenceDate, filterOptions, summary, 
 
                             <div className="flex items-end gap-2">
                                 <button type="submit" className="h-[42px] flex-1 rounded-lg bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700">Aplicar</button>
-                                <button type="button" onClick={reset} className="h-[42px] rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-600 hover:border-blue-400 hover:text-blue-700">Limpiar</button>
+                                <button type="button" onClick={reset} className="h-[42px] rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-600 hover:border-blue-400 hover:text-blue-700">Limpiar filtros</button>
                             </div>
                         </div>
 
@@ -453,10 +453,10 @@ export default function Index({ filters, referenceDate, filterOptions, summary, 
                 <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
                     <Metric label="Contingencias" value={numberFormatter.format(summary.total)} accent="border-b-4 border-b-slate-700" />
                     <Metric label="Activas" value={numberFormatter.format(summary.active)} accent="border-b-4 border-b-rose-500" />
-                    <Metric label="Afectados" value={numberFormatter.format(summary.affected)} accent="border-b-4 border-b-blue-600" />
-                    <Metric label="Críticos" value={numberFormatter.format(summary.critical)} accent="border-b-4 border-b-orange-500" />
-                    <Metric label="Electrodependientes" value={numberFormatter.format(summary.electrodependent)} accent="border-b-4 border-b-violet-500" />
-                    <Metric label="Duración promedio" value={summary.averageMinutes === null ? '—' : `${numberFormatter.format(summary.averageMinutes)} min`} accent="border-b-4 border-b-emerald-500" />
+                    <Metric label="Afectados acumulados" value={numberFormatter.format(summary.affected)} accent="border-b-4 border-b-blue-600" />
+                    <Metric label="Críticos acumulados" value={numberFormatter.format(summary.critical)} accent="border-b-4 border-b-orange-500" />
+                    <Metric label="Electrodependientes acumulados" value={numberFormatter.format(summary.electrodependent)} accent="border-b-4 border-b-violet-500" />
+                    <Metric label="Promedio por suministro" value={summary.averageMinutes === null ? '—' : `${numberFormatter.format(summary.averageMinutes)} min`} accent="border-b-4 border-b-emerald-500" />
                 </section>
 
                 <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">

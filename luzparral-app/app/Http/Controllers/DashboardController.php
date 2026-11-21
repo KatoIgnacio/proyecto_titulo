@@ -82,7 +82,8 @@ class DashboardController extends Controller
             ->selectRaw('communes.id, communes.name, COUNT(*) as incidents')
             ->selectRaw('COALESCE(SUM(contingencies.affected_total), 0) as affected')
             ->groupBy('communes.id', 'communes.name')
-            ->orderByDesc('affected')
+            ->orderByDesc('incidents')
+            ->orderBy('communes.name')
             ->get()
             ->map(fn ($row) => [
                 'id' => (int) $row->id,

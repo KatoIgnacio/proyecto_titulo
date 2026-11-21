@@ -1,4 +1,5 @@
 import Dropdown from '@/Components/Dropdown';
+import assetUrl from '@/assetUrl';
 import { PageProps, UserRole } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { PropsWithChildren, ReactNode, useState } from 'react';
@@ -146,7 +147,7 @@ export default function Authenticated({
             <div className="border-b border-slate-800 px-6 py-7">
                 <Link href={route('dashboard')} className="flex items-center gap-3">
                     <img
-                        src="/images/logo-sigcel-fondo-blanco.png"
+                        src={assetUrl('images/logo-sigcel-fondo-blanco.png')}
                         alt="Isotipo SIGCEL Luzparral"
                         className="h-14 w-14 shrink-0 rounded-xl bg-white p-1 object-contain shadow-sm ring-1 ring-white/20"
                     />
@@ -216,7 +217,7 @@ export default function Authenticated({
                                     SIGCEL Luzparral
                                 </p>
                                 <p className="hidden text-xs text-slate-500 sm:block">
-                                    Sistema de información para la gestión de contingencias eléctricas
+                                    Sistema de Información Georeferenciado Centralizado Eléctrico
                                 </p>
                             </div>
                         </div>
@@ -262,7 +263,7 @@ export default function Authenticated({
 
                 <main className="flex-1">{children}</main>
                 <footer className="border-t border-slate-200 bg-white px-4 py-3 text-center text-xs text-slate-500 sm:px-6 lg:px-8">
-                    SIGCEL · Sistema de Información para la Gestión de Contingencias Eléctricas
+                    SIGCEL · Sistema de Información Georeferenciado Centralizado Eléctrico
                 </footer>
             </div>
         </div>

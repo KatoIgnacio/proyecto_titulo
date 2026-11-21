@@ -28,6 +28,19 @@ class SyntheticDatasetValidationTest extends TestCase
             ->assertFailed();
     }
 
+    public function test_restored_contingency_with_pending_impact_fails_validation(): void
+    {
+        $this->createSyntheticDataset();
+        DB::table('contingency_impacts')->update([
+            'status' => 'affected',
+            'restored_at' => null,
+            'outage_minutes' => null,
+        ]);
+
+        $this->artisan('luzparral:validate-synthetic')
+            ->assertFailed();
+    }
+
     private function createSyntheticDataset(): void
     {
         $timestamp = '2026-09-09 12:00:00';

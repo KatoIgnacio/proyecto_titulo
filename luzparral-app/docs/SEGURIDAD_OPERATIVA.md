@@ -125,8 +125,9 @@ cambiar `MAIL_MAILER=smtp` y establecer `PASSWORD_RESET_ENABLED=true`.
 - La opción de recordar la sesión está deshabilitada.
 - Las sesiones se almacenan cifradas en MySQL; las cookies son HTTP-only y
   `SameSite=lax`.
-- `SESSION_SECURE_COOKIE` permanece en `false` únicamente mientras Parra use
-  HTTP. Debe cambiar a `true` al disponer de HTTPS.
+- Staging conserva `SESSION_SECURE_COOKIE=false` porque se consulta por HTTP.
+  Producción en `https://parra.chillan.ubiobio.cl/sigcel` exige
+  `SESSION_SECURE_COOKIE=true` y `SESSION_PATH=/sigcel`.
 
 ## Encabezados y archivos
 
@@ -142,11 +143,10 @@ variables de Parra debe conservar modo `600`.
 
 ## Versión segura del runtime PHP
 
-La imagen de SIGCEL fija `php:8.3.36-apache-bookworm`. PHP 8.3.35, que aún se
-encuentra en el staging institucional hasta publicar la próxima imagen, está
-afectado por CVE-2026-109618 y CVE-2026-109619. Debido a que SIGCEL utiliza
-Apache con `mod_php`, no se debe promover una imagen construida con una versión
-anterior a PHP 8.3.36.
+La imagen de SIGCEL fija `php:8.3.36-apache-bookworm`. PHP 8.3.35 está afectado
+por CVE-2026-109618 y CVE-2026-109619. Debido a que SIGCEL utiliza Apache con
+`mod_php`, no se debe promover una imagen construida con una versión anterior a
+PHP 8.3.36.
 
 Como defensa adicional, `deploy/php-production.ini` mantiene
 `session.upload_progress.enabled = 0`. Esta configuración no sustituye la
@@ -168,6 +168,13 @@ podman exec luzparral-staging php -r \
 
 La salida exigida es PHP `8.3.36` o una revisión 8.3 posterior que incorpore
 las correcciones, y `0` para el progreso de carga de sesión.
+
+## Dependencias de aplicación
+
+Antes de construir la candidata final se debe ejecutar `composer audit
+--locked` y `npm audit --omit=dev`. La revisión del 21 de noviembre de 2026
+actualizó el bloqueo PHP a Laravel `12.73.0`, CommonMark `2.10.7` y componentes
+Symfony corregidos; ambos auditores finalizaron sin vulnerabilidades conocidas.
 
 ## Protección frente a inyección SQL
 

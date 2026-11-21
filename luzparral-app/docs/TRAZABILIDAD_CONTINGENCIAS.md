@@ -32,7 +32,9 @@ abierto, la operación se rechaza y solicita recargar la vista. El cambio y la
 bitácora se confirman juntos o se revierten juntos.
 
 Al pasar a `restored`, el sistema fija `restored_at` solamente si aún no existe.
-El cierre posterior conserva esa hora de reposición.
+En la misma transacción marca como repuestos los impactos pendientes y calcula
+su duración desde `affected_at`. El cierre posterior conserva esa hora de
+reposición.
 
 ## Autoría y permisos
 

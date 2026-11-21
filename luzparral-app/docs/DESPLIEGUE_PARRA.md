@@ -1,7 +1,8 @@
 # Despliegue de SIGCEL en Parra
 
 Este procedimiento publica primero una versión candidata en el puerto `8004` y
-reserva `8003` para producción. MySQL 8.4 se ejecuta en la misma cuenta como un
+reserva `8003` como origen interno de la publicación HTTPS de producción en
+`https://parra.chillan.ubiobio.cl/sigcel`. MySQL 8.4 se ejecuta en la misma cuenta como un
 contenedor rootless separado, con volumen persistente y sin publicar `3306`.
 Los puertos `8004/8003` corresponden a la asignación confirmada por la
 administración de Parra; no deben sustituirse por puertos libres no asignados.
@@ -124,8 +125,10 @@ Las correspondencias deben ser exactas:
 | `parra-production.env` | `MYSQL_PRODUCTION_DATABASE`, `MYSQL_PRODUCTION_USER`, `MYSQL_PRODUCTION_PASSWORD` |
 
 `APP_KEY` debe ser distinta en cada entorno. Puede generarse localmente con
-`php artisan key:generate --show`. Mientras la URL use HTTP,
-`SESSION_SECURE_COOKIE=false`; con HTTPS debe cambiarse a `true`.
+`php artisan key:generate --show`. Staging mantiene `SESSION_PATH=/` y
+`SESSION_SECURE_COOKIE=false`. Producción exige `APP_URL` y `ASSET_URL` con
+`https://parra.chillan.ubiobio.cl/sigcel`, `SESSION_PATH=/sigcel` y
+`SESSION_SECURE_COOKIE=true`.
 
 ## 5. Iniciar MySQL privado
 
@@ -243,7 +246,7 @@ evidencia.
 
 La rutina, retención propuesta y respuesta a incidentes se documentan en
 [`OPERACION_PARRA.md`](OPERACION_PARRA.md).
-## 10. Promover a producción en el puerto `8003`
+## 10. Promover a producción mediante `/sigcel`
 
 Solo después de aprobar staging:
 
@@ -255,7 +258,17 @@ Solo después de aprobar staging:
   ~/luzparral/config/mysql.env
 
 ~/luzparral/scripts/verify.sh production --database
+~/luzparral/scripts/operational-check.sh production
 ```
+
+El contenedor escucha en `8003`, pero la URL destinada a usuarios es
+`https://parra.chillan.ubiobio.cl/sigcel`. El proxy institucional debe retirar
+el prefijo público `/sigcel` al reenviar la solicitud a `127.0.0.1:8003` y
+conservar `Host` y `X-Forwarded-Proto: https`. `APP_URL` y `ASSET_URL` vuelven a
+incorporar el prefijo en los enlaces entregados al navegador. Después del
+despliegue se debe verificar en la URL pública el acceso, los recursos
+estáticos, el inicio y cierre de sesión, las descargas y la navegación sin
+perder el prefijo `/sigcel`.
 
 Producción se crea vacía mediante migraciones. No se ejecuta el generador
 sintético ni seeders. Las cuentas autorizadas se aprovisionan con el mecanismo

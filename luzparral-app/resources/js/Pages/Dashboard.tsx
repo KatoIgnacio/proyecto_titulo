@@ -519,11 +519,11 @@ export default function Dashboard({
 
                 <section aria-label="Indicadores principales" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
                     <MetricCard label="Activas" value={formatNumber(metrics.active)} note={`de ${formatNumber(metrics.total)} contingencias filtradas`} accent="border-b-4 border-b-rose-500" icon={<MiniIcon path={<path d="M12 9v4m0 4h.01M10.3 3.8 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.8a2 2 0 0 0-3.4 0Z" />} />} />
-                    <MetricCard label="Clientes afectados" value={formatNumber(metrics.affected)} note="en contingencias activas" accent="border-b-4 border-b-slate-700" icon={<MiniIcon path={<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87" />} />} />
-                    <MetricCard label="Clientes repuestos" value={formatNumber(metrics.restored)} note="registros de reposición del período" accent="border-b-4 border-b-emerald-500" icon={<MiniIcon path={<path d="m20 6-11 11-5-5" />} />} />
+                    <MetricCard label="Clientes afectados activos" value={formatNumber(metrics.affected)} note="en contingencias activas" accent="border-b-4 border-b-slate-700" icon={<MiniIcon path={<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87" />} />} />
+                    <MetricCard label="Clientes repuestos" value={formatNumber(metrics.restored)} note="suministros repuestos en el período" accent="border-b-4 border-b-emerald-500" icon={<MiniIcon path={<path d="m20 6-11 11-5-5" />} />} />
                     <MetricCard label="Clientes críticos" value={formatNumber(metrics.critical)} note="afectados en eventos activos" accent="border-b-4 border-b-orange-500" icon={<MiniIcon path={<path d="M12 3 3 7v5c0 5 3.8 8.5 9 9 5.2-.5 9-4 9-9V7l-9-4Zm0 5v5m0 4h.01" />} />} />
                     <MetricCard label="Electrodependientes" value={formatNumber(metrics.electrodependent)} note="afectados en eventos activos" accent="border-b-4 border-b-blue-600" icon={<MiniIcon path={<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />} />} />
-                    <MetricCard label="Tiempo promedio" value={metrics.averageMinutes === null ? '—' : `${formatNumber(metrics.averageMinutes)} min`} note="interrupciones con duración registrada" accent="border-b-4 border-b-slate-400" icon={<MiniIcon path={<path d="M12 6v6l4 2m5-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />} />} />
+                    <MetricCard label="Duración promedio" value={metrics.averageMinutes === null ? '—' : `${formatNumber(metrics.averageMinutes)} min`} note="por suministro con duración registrada" accent="border-b-4 border-b-slate-400" icon={<MiniIcon path={<path d="M12 6v6l4 2m5-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />} />} />
                 </section>
 
                 <section>

@@ -48,6 +48,20 @@ class TransitionContingencyStatus
 
             if ($target === ContingencyStatus::Restored && $lockedContingency->restored_at === null) {
                 $lockedContingency->restored_at = $eventAt;
+
+                $lockedContingency->impacts()
+                    ->whereNull('restored_at')
+                    ->each(function ($impact) use ($eventAt): void {
+                        $outageMinutes = $impact->affected_at === null
+                            ? null
+                            : max(0, (int) round($impact->affected_at->diffInMinutes($eventAt, false)));
+
+                        $impact->forceFill([
+                            'status' => 'restored',
+                            'restored_at' => $eventAt,
+                            'outage_minutes' => $outageMinutes,
+                        ])->save();
+                    });
             }
 
             $lockedContingency->save();

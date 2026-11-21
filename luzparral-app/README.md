@@ -1,6 +1,6 @@
 # SIGCEL Luzparral
 
-Sistema de Información para la Gestión de Contingencias Eléctricas de Luzparral.
+Sistema de Información Georeferenciado Centralizado Eléctrico.
 
 Aplicación principal del proyecto de título de Kato Bello Martínez y Carlos
 Sepúlveda Navarrete. El sistema utiliza Laravel 12, Inertia, React con
@@ -77,10 +77,17 @@ Los informes permiten filtrar contingencias con o sin clientes críticos y
 electrodependientes. Los PDF ejecutivo, de desarrollo e integral incorporan un
 mapa esquemático generado localmente a partir de coordenadas sintéticas, sin
 consultar teselas ni servicios externos.
+Las fórmulas, poblaciones y unidades de los indicadores se documentan en
+[`docs/INDICADORES_Y_FORMULAS.md`](docs/INDICADORES_Y_FORMULAS.md).
 
 La exportación verificable de la imagen y el procedimiento para los puertos
 institucionales `8003` y `8004` están documentados en
 [`docs/DESPLIEGUE_PARRA.md`](docs/DESPLIEGUE_PARRA.md).
+El inventario vigente de módulos, arquitectura, seguridad, evidencia y
+pendientes de producción se encuentra en
+[`docs/CATASTRO_FINAL_DESARROLLO_20261119.md`](docs/CATASTRO_FINAL_DESARROLLO_20261119.md).
+El cierre de las observaciones docentes más recientes se registra en
+[`docs/REVISION_DOCENTE_20261119.md`](docs/REVISION_DOCENTE_20261119.md).
 La instancia MySQL 8.4 de Parra permanece en una red interna sin publicar
 `3306`; sus decisiones y escenarios de calidad se justifican en
 [`docs/DECISIONES_ARQUITECTURA_DESPLIEGUE.md`](docs/DECISIONES_ARQUITECTURA_DESPLIEGUE.md).

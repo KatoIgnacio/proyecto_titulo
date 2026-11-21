@@ -268,7 +268,7 @@ export default function Index({ sources, recentBatches, selectedBatch }: ImportP
                     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
                         <div>
                             <h2 className="font-bold text-slate-900">1. Seleccionar y validar archivo</h2>
-                            <p className="mt-1 text-xs text-slate-500">Hasta 1.000 filas y 2 MB. Se admiten UTF-8 y Windows-1252.</p>
+                            <p className="mt-1 text-xs text-slate-500">Hasta 1.000 filas y 2 MB. Esta fuente incorpora eventos; no carga impactos de clientes.</p>
                         </div>
                         <a href={route('imports.template')} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50">
                             Descargar plantilla CSV

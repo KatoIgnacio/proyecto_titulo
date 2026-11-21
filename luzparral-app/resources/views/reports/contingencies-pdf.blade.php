@@ -122,10 +122,10 @@
             <tr>
                 <td><div class="label">Contingencias</div><div class="value">{{ number_format($summary['total'], 0, ',', '.') }}</div></td>
                 <td><div class="label">Activas</div><div class="value">{{ number_format($summary['active'], 0, ',', '.') }}</div></td>
-                <td><div class="label">Afectados</div><div class="value">{{ number_format($summary['affected'], 0, ',', '.') }}</div></td>
+                <td><div class="label">Afectados acumulados</div><div class="value">{{ number_format($summary['affected'], 0, ',', '.') }}</div></td>
                 <td><div class="label">Críticos</div><div class="value">{{ number_format($summary['critical'], 0, ',', '.') }}</div></td>
                 <td><div class="label">Electrodependientes</div><div class="value">{{ number_format($summary['electrodependent'], 0, ',', '.') }}</div></td>
-                <td><div class="label">Duración promedio</div><div class="value">{{ $summary['averageMinutes'] === null ? 'S/R' : number_format($summary['averageMinutes'], 0, ',', '.').' min' }}</div></td>
+                <td><div class="label">Promedio por suministro</div><div class="value">{{ $summary['averageMinutes'] === null ? 'S/R' : number_format($summary['averageMinutes'], 0, ',', '.').' min' }}</div></td>
             </tr>
         </table>
 

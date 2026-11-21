@@ -154,6 +154,21 @@ class ValidateSyntheticDataset extends Command
                 ->count();
             $this->record('Críticos concordantes con impactos', $invalidCriticalTotals === 0, "anomalías={$invalidCriticalTotals}");
 
+            $invalidRestorations = DB::table('contingencies as c')
+                ->whereNotNull('c.restored_at')
+                ->whereExists(function ($query): void {
+                    $query->selectRaw('1')
+                        ->from('contingency_impacts as ci')
+                        ->whereColumn('ci.contingency_id', 'c.id')
+                        ->where(function ($pending): void {
+                            $pending->whereNull('ci.restored_at')
+                                ->orWhereNull('ci.outage_minutes')
+                                ->orWhere('ci.status', '<>', 'restored');
+                        });
+                })
+                ->count();
+            $this->record('Reposiciones concordantes con impactos', $invalidRestorations === 0, "anomalías={$invalidRestorations}");
+
             $invalidContingencyTimes = DB::table('contingencies')
                 ->whereNotNull('restored_at')
                 ->whereColumn('restored_at', '<', 'started_at')

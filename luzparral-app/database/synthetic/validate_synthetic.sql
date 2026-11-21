@@ -53,3 +53,17 @@ JOIN (
 ) AS i ON i.contingency_id = c.id
 WHERE c.critical_affected <> i.critical_total
    OR c.electrodependent_affected <> i.electrodependent_total;
+
+SELECT COUNT(*) AS inconsistent_restorations
+FROM contingencies AS c
+WHERE c.restored_at IS NOT NULL
+  AND EXISTS (
+      SELECT 1
+      FROM contingency_impacts AS ci
+      WHERE ci.contingency_id = c.id
+        AND (
+            ci.restored_at IS NULL
+            OR ci.outage_minutes IS NULL
+            OR ci.status <> 'restored'
+        )
+  );

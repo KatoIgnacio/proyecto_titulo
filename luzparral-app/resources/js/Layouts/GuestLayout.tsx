@@ -7,7 +7,7 @@ export default function Guest({ children }: PropsWithChildren) {
         <div className="min-h-screen bg-slate-100 px-4 py-8 text-slate-900 sm:px-6">
             <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-lg flex-col justify-center">
                 <header className="mb-6 text-center">
-                    <Link href="/" aria-label="Ir al acceso de SIGCEL" className="inline-flex">
+                    <Link href={route('login')} aria-label="Ir al acceso de SIGCEL" className="inline-flex">
                         <span className="inline-flex rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
                             <ApplicationLogo
                                 withBackground
@@ -20,7 +20,7 @@ export default function Guest({ children }: PropsWithChildren) {
                         SIGCEL
                     </p>
                     <h1 className="mx-auto mt-2 max-w-md text-base font-semibold leading-snug text-slate-700">
-                        Sistema de Información para la Gestión de Contingencias Eléctricas
+                        Sistema de Información Georeferenciado Centralizado Eléctrico
                     </h1>
                     <div className="mx-auto mt-3 h-1 w-12 rounded-full bg-amber-400" />
                 </header>
@@ -29,7 +29,7 @@ export default function Guest({ children }: PropsWithChildren) {
                     {children}
                 </main>
                 <footer className="mt-5 text-center text-xs text-slate-500">
-                    SIGCEL · Sistema de Información para la Gestión de Contingencias Eléctricas
+                    SIGCEL · Sistema de Información Georeferenciado Centralizado Eléctrico
                 </footer>
             </div>
         </div>

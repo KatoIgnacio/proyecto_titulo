@@ -43,6 +43,13 @@ Reglas principales:
 La plantilla descargable contiene una fila ficticia de ejemplo. Antes de
 importarla se debe usar un código distinto de los ya existentes.
 
+Esta fuente importa antecedentes de la contingencia, no el detalle de clientes
+o suministros afectados. Por ese motivo las filas nuevas se incorporan con
+`affected_total`, `critical_affected` y `electrodependent_affected` en cero y no
+generan registros en `contingency_impacts`. Esas cifras solo deben completarse
+mediante una fuente que entregue impactos individualizados y conserve la misma
+trazabilidad.
+
 ## Resultado y trazabilidad
 
 Un lote puede quedar `Completada`, si todas las filas se incorporaron; `Con

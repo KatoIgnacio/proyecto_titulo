@@ -75,7 +75,7 @@ require_private_file "$mysql_environment_file"
 required_app_keys=(
     APP_KEY APP_ENV APP_DEBUG APP_URL LOG_CHANNEL
     DB_HOST DB_DATABASE DB_USERNAME DB_PASSWORD
-    SESSION_DRIVER SESSION_LIFETIME SESSION_EXPIRE_ON_CLOSE SESSION_ENCRYPT SESSION_HTTP_ONLY
+    SESSION_DRIVER SESSION_LIFETIME SESSION_EXPIRE_ON_CLOSE SESSION_ENCRYPT SESSION_PATH SESSION_SECURE_COOKIE SESSION_HTTP_ONLY
     PASSWORD_RESET_ENABLED SECURITY_HEADERS_ENABLED SECURITY_MAX_ACTIVE_USERS
 )
 
@@ -86,6 +86,14 @@ for key in "${required_app_keys[@]}"; do
         exit 65
     fi
 done
+
+if [[ "$environment_name" == production ]]; then
+    asset_url=$(read_setting "$application_environment_file" ASSET_URL)
+    if [[ -z "$asset_url" || "$asset_url" == REEMPLAZAR_* ]]; then
+        echo "ERROR: ASSET_URL no esta configurada en $application_environment_file" >&2
+        exit 65
+    fi
+fi
 
 if [[ $(read_setting "$application_environment_file" APP_ENV) != production \
     || $(read_setting "$application_environment_file" APP_DEBUG) != false ]]; then
@@ -115,12 +123,34 @@ if [[ ! "$session_lifetime" =~ ^[0-9]+$ || "$session_lifetime" -gt 60 ]]; then
     exit 65
 fi
 
-if [[ $(read_setting "$application_environment_file" APP_URL) != *":${host_port}"* ]]; then
-    echo "ERROR: APP_URL debe utilizar el puerto $host_port para $environment_name." >&2
+app_url=$(read_setting "$application_environment_file" APP_URL)
+
+if [[ "$environment_name" == staging && "$app_url" != *":${host_port}"* ]]; then
+    echo "ERROR: APP_URL debe utilizar el puerto $host_port para staging." >&2
     exit 65
 fi
 
-if [[ $(read_setting "$application_environment_file" APP_URL) == https://* \
+if [[ "$environment_name" == production ]]; then
+    if [[ "$app_url" != "https://parra.chillan.ubiobio.cl/sigcel" ]]; then
+        echo "ERROR: APP_URL de production debe ser https://parra.chillan.ubiobio.cl/sigcel." >&2
+        exit 65
+    fi
+
+    if [[ $(read_setting "$application_environment_file" ASSET_URL) != "$app_url" ]]; then
+        echo "ERROR: ASSET_URL debe coincidir con APP_URL en production." >&2
+        exit 65
+    fi
+
+    if [[ $(read_setting "$application_environment_file" SESSION_PATH) != /sigcel ]]; then
+        echo "ERROR: SESSION_PATH debe ser /sigcel en production." >&2
+        exit 65
+    fi
+elif [[ $(read_setting "$application_environment_file" SESSION_PATH) != / ]]; then
+    echo "ERROR: SESSION_PATH debe ser / en staging." >&2
+    exit 65
+fi
+
+if [[ "$app_url" == https://* \
     && $(read_setting "$application_environment_file" SESSION_SECURE_COOKIE) != true ]]; then
     echo "ERROR: SESSION_SECURE_COOKIE debe ser true cuando APP_URL utiliza HTTPS." >&2
     exit 65

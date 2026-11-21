@@ -31,9 +31,11 @@ php artisan key:generate --show
 ```
 
 El valor resultante se guarda únicamente en el archivo privado del servidor.
-La primera validación utilizará el puerto 8004; al promover la versión estable,
-`APP_URL` debe cambiar al puerto 8003 y se debe reconstruir la caché de
-configuración.
+La primera validación utiliza el puerto `8004`. En producción el contenedor
+permanece en `8003`, detrás del proxy institucional, y la configuración pública
+debe utilizar `APP_URL=https://parra.chillan.ubiobio.cl/sigcel`, el mismo valor
+en `ASSET_URL` y `SESSION_PATH=/sigcel`. Después de modificar estas variables
+se debe reconstruir la caché de configuración.
 
 ## Valores obligatorios en producción
 
@@ -47,10 +49,10 @@ configuración.
 - Credenciales de la instancia MySQL privada almacenadas solo en archivos con
   modo `600`. `DB_HOST=luzparral-mysql`; el puerto `3306` no se publica.
 
-Mientras la aplicación se publique mediante HTTP, `SESSION_SECURE_COOKIE` debe
-permanecer en `false` para que el inicio de sesión funcione. Cuando exista HTTPS,
-se debe cambiar a `true`. No se deben utilizar datos ni credenciales reales a
-través de una conexión HTTP sin protección.
+Staging por HTTP conserva `SESSION_SECURE_COOKIE=false`. La publicación de
+producción en `/sigcel` utiliza HTTPS y exige `SESSION_SECURE_COOKIE=true`. No
+se deben utilizar datos ni credenciales reales a través de una conexión HTTP
+sin protección.
 
 ## Verificación después de cambiar variables
 

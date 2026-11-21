@@ -120,7 +120,7 @@ class OperationalInterfaceContentTest extends TestCase
 
         $this->assertStringContainsString('ApplicationLogo', $layout);
         $this->assertStringContainsString('SIGCEL', $layout);
-        $this->assertStringContainsString('Sistema de Información para la Gestión de Contingencias Eléctricas', $layout);
+        $this->assertStringContainsString('Sistema de Información Georeferenciado Centralizado Eléctrico', $layout);
         $this->assertStringContainsString('bg-amber-400', $layout);
         $this->assertStringNotContainsString('SIGCEL Luzparral', $login);
         $this->assertStringNotContainsString('¿Participas en las pruebas de SIGCEL?', $login);
@@ -158,8 +158,12 @@ class OperationalInterfaceContentTest extends TestCase
 
         $this->assertStringContainsString('rel="icon"', $shell);
         $this->assertStringContainsString("'SIGCEL Luzparral'", $app);
-        $this->assertStringContainsString('Sistema de Información para la Gestión de Contingencias Eléctricas', $authenticatedLayout);
-        $this->assertStringContainsString('Sistema de Información para la Gestión de Contingencias Eléctricas', $guestLayout);
+        $this->assertStringContainsString('Sistema de Información Georeferenciado Centralizado Eléctrico', $authenticatedLayout);
+        $this->assertStringContainsString('Sistema de Información Georeferenciado Centralizado Eléctrico', $guestLayout);
+        $assetHelper = (string) file_get_contents(base_path('resources/js/assetUrl.ts'));
+        $this->assertStringContainsString("assetUrl from '@/assetUrl'", $authenticatedLayout);
+        $this->assertStringContainsString('meta[name="asset-base-url"]', $assetHelper);
+        $this->assertStringNotContainsString('src="/images/', $authenticatedLayout);
         $this->assertStringContainsString('Todos los campos son obligatorios.', $registration);
         $this->assertStringContainsString('apóstrofos', $registration);
         $this->assertStringContainsString('auth.permissions.viewMap &&', $detail);
@@ -167,6 +171,8 @@ class OperationalInterfaceContentTest extends TestCase
         $this->assertStringContainsString('Hasta 12 fechas con actividad', $dashboard);
         $this->assertStringContainsString('Clientes', $dashboard);
         $this->assertStringContainsString('las más recientes primero', $dashboard);
+        $this->assertStringContainsString('Clientes afectados activos', $dashboard);
+        $this->assertStringContainsString('por suministro con duración registrada', $dashboard);
     }
 
     public function test_commune_and_status_distributions_use_separate_complementary_pie_charts(): void
