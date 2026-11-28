@@ -15,6 +15,8 @@ type Filters = {
     priority: string | null;
     status: string | null;
     search: string;
+    sort: string;
+    direction: 'asc' | 'desc';
 };
 
 type FilterForm = PeriodFilterValue & {
@@ -23,6 +25,8 @@ type FilterForm = PeriodFilterValue & {
     priority: string;
     status: string;
     search: string;
+    sort: string;
+    direction: 'asc' | 'desc';
 };
 
 type Option = { id: number; name: string };
@@ -366,6 +370,8 @@ export default function Dashboard({
         priority: source.priority ?? '',
         status: source.status ?? '',
         search: source.search,
+        sort: source.sort,
+        direction: source.direction,
     });
 
     const [form, setForm] = useState<FilterForm>(() => toForm(filters));
@@ -383,9 +389,20 @@ export default function Dashboard({
     };
 
     const reset = () => {
-        setForm({ ...defaultCustomPeriod(referenceDate), commune: '', feeder: '', priority: '', status: '', search: '' });
+        setForm({ ...defaultCustomPeriod(referenceDate), commune: '', feeder: '', priority: '', status: '', search: '', sort: 'started_at', direction: 'desc' });
         router.get(route('dashboard'), {}, { replace: true });
     };
+
+    const sortTable = (column: string) => {
+        const direction: FilterForm['direction'] = form.sort === column && form.direction === 'asc' ? 'desc' : 'asc';
+        const nextForm = { ...form, sort: column, direction };
+        setForm(nextForm);
+        router.get(route('dashboard'), nextForm, { preserveScroll: true, preserveState: true, replace: true });
+    };
+
+    const sortIndicator = (column: string) => form.sort === column
+        ? (form.direction === 'asc' ? '↑' : '↓')
+        : '↕';
 
     const defaultPeriod = defaultCustomPeriod(referenceDate);
     const hasFilters = Boolean(
@@ -540,7 +557,7 @@ export default function Dashboard({
                     <div className="flex flex-col justify-between gap-2 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center">
                         <div>
                             <h2 className="font-bold text-slate-900">Contingencias eléctricas</h2>
-                            <p className="mt-1 text-xs text-slate-500">Todas las contingencias filtradas, con las más recientes primero y organizadas en páginas de 10 registros.</p>
+                            <p className="mt-1 text-xs text-slate-500">Todas las contingencias filtradas, en páginas de 10 registros. Seleccione un encabezado para ordenar.</p>
                         </div>
                         <span className="self-start rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 sm:self-auto">
                             {contingencies.total > 0
@@ -552,14 +569,30 @@ export default function Dashboard({
                         <table className="min-w-full divide-y divide-slate-200 text-left">
                             <thead className="bg-slate-50">
                                 <tr className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
-                                    <th className="px-5 py-3">Código</th>
-                                    <th className="px-5 py-3">OSF</th>
-                                    <th className="px-5 py-3">Comuna</th>
-                                    <th className="px-5 py-3">Alimentador</th>
-                                    <th className="px-5 py-3">Criticidad</th>
-                                    <th className="px-5 py-3">Estado</th>
-                                    <th className="px-5 py-3 text-right">Afectados</th>
-                                    <th className="px-5 py-3">Inicio</th>
+                                    {[
+                                        ['code', 'Código', ''],
+                                        ['osf_code', 'OSF', ''],
+                                        ['commune', 'Comuna', ''],
+                                        ['feeder', 'Alimentador', ''],
+                                        ['priority', 'Criticidad', ''],
+                                        ['status', 'Estado', ''],
+                                        ['affected_total', 'Afectados', 'text-right'],
+                                        ['started_at', 'Inicio', ''],
+                                    ].map(([column, label, alignment]) => (
+                                        <th key={column} className={`px-5 py-3 ${alignment}`}>
+                                            <button
+                                                type="button"
+                                                onClick={() => sortTable(column)}
+                                                className="inline-flex items-center gap-1.5 whitespace-nowrap hover:text-blue-700"
+                                                aria-label={`Ordenar por ${label}`}
+                                            >
+                                                {label}
+                                                <span aria-hidden="true" className={form.sort === column ? 'text-blue-700' : 'text-slate-300'}>
+                                                    {sortIndicator(column)}
+                                                </span>
+                                            </button>
+                                        </th>
+                                    ))}
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 bg-white text-sm">

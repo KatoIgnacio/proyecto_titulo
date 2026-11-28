@@ -76,6 +76,38 @@ class ContingencyImportTest extends TestCase
         $this->assertDatabaseCount('contingencies', 0);
     }
 
+    public function test_each_import_source_enforces_its_own_file_type_and_size(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+
+        $this->actingAs($admin)
+            ->postJson(route('imports.preview'), [
+                'source' => 'synthetic_csv_v1',
+                'file' => UploadedFile::fake()->create('lote.csv', 2049, 'text/csv'),
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('file')
+            ->assertJsonPath('errors.file.0', 'El archivo CSV SIGCEL no puede superar 2 MB.');
+
+        $this->actingAs($admin)
+            ->postJson(route('imports.preview'), [
+                'source' => 'power_on_snapshot_v1',
+                'file' => UploadedFile::fake()->createWithContent('lote.csv', "contenido\n"),
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('file')
+            ->assertJsonPath('errors.file.0', 'La captura Power On debe utilizar extensión ZIP.');
+
+        $this->actingAs($admin)
+            ->postJson(route('imports.preview'), [
+                'source' => 'power_on_snapshot_v1',
+                'file' => UploadedFile::fake()->create('captura.zip', 20481, 'application/zip'),
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('file')
+            ->assertJsonPath('errors.file.0', 'La captura Power On no puede superar 20 MB.');
+    }
+
     public function test_mixed_file_imports_valid_rows_and_registers_rejections_atomically(): void
     {
         $this->createTerritory();

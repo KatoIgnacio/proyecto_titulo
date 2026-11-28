@@ -50,6 +50,8 @@ class ContainerConfigurationTest extends TestCase
         $this->assertIsString($phpConfiguration);
         $this->assertStringContainsString('FROM php:8.3.36-apache-bookworm AS runtime', $container);
         $this->assertMatchesRegularExpression('/^session\.upload_progress\.enabled\s*=\s*0$/m', $phpConfiguration);
+        $this->assertMatchesRegularExpression('/^upload_max_filesize\s*=\s*20M$/m', $phpConfiguration);
+        $this->assertMatchesRegularExpression('/^post_max_size\s*=\s*22M$/m', $phpConfiguration);
     }
 
     public function test_runtime_directories_are_not_accessible_to_other_users(): void

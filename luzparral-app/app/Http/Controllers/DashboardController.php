@@ -30,6 +30,8 @@ class DashboardController extends Controller
             'priority' => ['nullable', Rule::in(['critical', 'high', 'medium', 'low'])],
             'status' => ['nullable', Rule::in(['reported', 'assigned', 'in_progress', 'restored', 'closed'])],
             'search' => ['nullable', 'string', 'max:80'],
+            'sort' => ['nullable', Rule::in(['code', 'osf_code', 'commune', 'feeder', 'priority', 'status', 'affected_total', 'started_at'])],
+            'direction' => ['nullable', Rule::in(['asc', 'desc'])],
         ]);
 
         $latestDatasetDate = Contingency::query()->max('started_at');
@@ -44,6 +46,8 @@ class DashboardController extends Controller
             'priority' => $validated['priority'] ?? null,
             'status' => $validated['status'] ?? null,
             'search' => trim($validated['search'] ?? ''),
+            'sort' => $validated['sort'] ?? 'started_at',
+            'direction' => $validated['direction'] ?? 'desc',
         ];
 
         $query = $this->filteredQuery($filters, $referenceDate);
@@ -102,10 +106,23 @@ class DashboardController extends Controller
                 'total' => (int) $row->total,
             ]);
 
-        $contingencyPaginator = (clone $query)
-            ->with(['commune:id,name', 'feeder:id,code,name'])
-            ->orderByDesc('contingencies.started_at')
-            ->orderByDesc('contingencies.id')
+        $contingencyTableQuery = (clone $query)
+            ->with(['commune:id,name', 'feeder:id,code,name']);
+        $sortDirection = $filters['direction'];
+        match ($filters['sort']) {
+            'commune' => $contingencyTableQuery->orderBy(
+                Commune::query()->select('name')->whereColumn('communes.id', 'contingencies.commune_id'),
+                $sortDirection,
+            ),
+            'feeder' => $contingencyTableQuery->orderBy(
+                Feeder::query()->select('code')->whereColumn('feeders.id', 'contingencies.feeder_id'),
+                $sortDirection,
+            ),
+            default => $contingencyTableQuery->orderBy('contingencies.'.$filters['sort'], $sortDirection),
+        };
+
+        $contingencyPaginator = $contingencyTableQuery
+            ->orderBy('contingencies.id', $sortDirection)
             ->paginate(10)
             ->withQueryString();
 

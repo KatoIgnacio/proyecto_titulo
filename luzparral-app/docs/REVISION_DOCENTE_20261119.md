@@ -12,7 +12,7 @@ validación formal con usuarios ni acredita el despliegue de producción.
 | --- | --- |
 | Identidad | Favicon, títulos, pies y significado oficial de SIGCEL corregidos. |
 | Acceso | Campos obligatorios, ortografía, confirmación de contraseña y navegación por permisos. |
-| Dashboard | Búsqueda explicada, eje rotulado, período descrito, orden reciente declarado y paginación de 10 registros. |
+| Dashboard | Búsqueda explicada, eje rotulado, período descrito, encabezados ordenables y paginación de 10 registros. |
 | Indicadores | Poblaciones y unidades identificadas; reposiciones sincronizadas con impactos y duración. |
 | Gráficos | Tendencia coherente entre dashboard e informe; comuna y estado separados; orden comunal según contingencias. |
 | Mapa | Filtros consistentes, recuperación sin resultados, cifras destacadas y leyenda de agrupación. |
@@ -23,9 +23,9 @@ validación formal con usuarios ni acredita el despliegue de producción.
 
 ## Decisiones de diseño documentadas
 
-- La tabla principal utiliza un orden fijo: contingencias más recientes
-  primero. No se incorporó un segundo sistema de ordenamiento para evitar
-  controles redundantes en el panel.
+- La tabla principal inicia con las contingencias más recientes y permite
+  ordenar ascendente o descendentemente mediante sus encabezados sin perder
+  filtros ni paginación.
 - El tamaño del marcador del mapa representa eventos agrupados en la ubicación
   y nivel de acercamiento actual; no representa severidad ni clientes.
 - El PDF ejecutivo usa orientación vertical. Los informes de desarrollo e
@@ -47,7 +47,7 @@ validación formal con usuarios ni acredita el despliegue de producción.
 ## Verificación local de la candidata
 
 - Laravel Pint: aprobado.
-- Suite PHP: 172 pruebas y 2.013 aserciones aprobadas.
+- Suite PHP: 185 pruebas y 2.112 aserciones aprobadas.
 - TypeScript y Vite: 1.057 módulos compilados sin errores.
 - `composer validate --strict`, `composer audit --locked` y
   `npm audit --omit=dev`: aprobados, sin vulnerabilidades reportadas.

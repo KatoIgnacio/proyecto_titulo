@@ -172,7 +172,8 @@ class OperationalInterfaceContentTest extends TestCase
         $this->assertStringContainsString('La búsqueda utiliza coincidencias parciales', $dashboard);
         $this->assertStringContainsString('Hasta 12 fechas con actividad', $dashboard);
         $this->assertStringContainsString('Clientes', $dashboard);
-        $this->assertStringContainsString('las más recientes primero', $dashboard);
+        $this->assertStringContainsString('Seleccione un encabezado para ordenar', $dashboard);
+        $this->assertStringContainsString('aria-label={`Ordenar por ${label}`}', $dashboard);
         $this->assertStringContainsString('Clientes afectados activos', $dashboard);
         $this->assertStringContainsString('por suministro con duración registrada', $dashboard);
         $this->assertStringNotContainsString('Detalle de contingencia', $authenticatedLayout);

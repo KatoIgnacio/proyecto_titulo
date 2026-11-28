@@ -152,4 +152,55 @@ class DashboardTest extends TestCase
             ->get('/dashboard?status=unknown')
             ->assertSessionHasErrors('status');
     }
+
+    public function test_dashboard_table_can_be_sorted_without_losing_pagination(): void
+    {
+        $user = User::factory()->create();
+        $commune = Commune::query()->create([
+            'code' => 'ORD',
+            'name' => 'COMUNA ORDENADA',
+            'center_lat' => -36.1400000,
+            'center_lon' => -71.8200000,
+            'active' => true,
+        ]);
+        $feeder = Feeder::query()->create([
+            'commune_id' => $commune->id,
+            'code' => 'ALIM-ORD-01',
+            'name' => 'Alimentador ordenado',
+            'active' => true,
+        ]);
+
+        foreach ([30, 10, 20] as $affected) {
+            Contingency::query()->create([
+                'code' => 'CONT-ORD-'.$affected,
+                'osf_code' => 'OSF-ORD-'.$affected,
+                'commune_id' => $commune->id,
+                'feeder_id' => $feeder->id,
+                'status' => 'reported',
+                'priority' => 'medium',
+                'cause' => 'test',
+                'description' => 'Evento sintético para comprobar ordenamiento',
+                'started_at' => '2026-09-10 10:00:00',
+                'latitude' => -36.1400000,
+                'longitude' => -71.8200000,
+                'affected_total' => $affected,
+                'critical_affected' => 0,
+                'electrodependent_affected' => 0,
+            ]);
+        }
+
+        $this->actingAs($user)
+            ->get('/dashboard?sort=affected_total&direction=asc')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('filters.sort', 'affected_total')
+                ->where('filters.direction', 'asc')
+                ->where('contingencies.data.0.affected_total', 10)
+                ->where('contingencies.data.1.affected_total', 20)
+                ->where('contingencies.data.2.affected_total', 30));
+
+        $this->actingAs($user)
+            ->get('/dashboard?sort=unknown&direction=sideways')
+            ->assertSessionHasErrors(['sort', 'direction']);
+    }
 }
