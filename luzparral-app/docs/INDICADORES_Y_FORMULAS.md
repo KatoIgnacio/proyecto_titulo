@@ -45,7 +45,16 @@ promedio de duración se calcula por suministro, no por contingencia.
 
 ## Importaciones
 
-La fuente `CSV sintético SIGCEL v1` incorpora eventos, pero no clientes ni
-suministros afectados. Por ello sus contingencias se crean con indicadores de
-clientes en cero. Una futura integración operacional deberá entregar impactos
-individualizados antes de participar en los indicadores de clientes.
+La fuente `CSV SIGCEL v1` incorpora eventos, pero no clientes ni suministros
+afectados; por ello sus indicadores de clientes comienzan en cero. La fuente
+`Captura Power On` utiliza `CUSTOMERS` como total afectado y calcula los
+conteos críticos y electrodependientes mediante la intersección temporal de
+`CUSTOMER_ACCOUNT` con los NIS de los archivos de clasificación. Los
+identificadores usados en esa comparación no se almacenan.
+
+Power On no entrega en este paquete una relación individual completa para todas
+las órdenes. Por ello SIGCEL conserva los conteos agregados de la captura, pero
+no inventa filas en `contingency_impacts`. En consecuencia, esos eventos
+participan en afectados, críticos y electrodependientes, mientras que clientes
+repuestos y duración promedio requieren impactos individualizados o una fecha
+de reposición posterior.

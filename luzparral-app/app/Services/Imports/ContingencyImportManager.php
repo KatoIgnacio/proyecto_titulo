@@ -10,9 +10,14 @@ class ContingencyImportManager
     /** @var array<string, ContingencyImportAdapter> */
     private array $adapters;
 
-    public function __construct(SyntheticCsvContingencyAdapter $syntheticCsv)
-    {
-        $this->adapters = [$syntheticCsv->key() => $syntheticCsv];
+    public function __construct(
+        SyntheticCsvContingencyAdapter $syntheticCsv,
+        PowerOnZipContingencyAdapter $powerOn,
+    ) {
+        $this->adapters = [
+            $syntheticCsv->key() => $syntheticCsv,
+            $powerOn->key() => $powerOn,
+        ];
     }
 
     public function adapter(string $key): ContingencyImportAdapter

@@ -2,7 +2,9 @@
 
 namespace App\Services\Imports;
 
+use App\Models\Commune;
 use App\Models\Contingency;
+use App\Models\Feeder;
 use App\Models\ImportBatch;
 use App\Models\User;
 use Illuminate\Database\QueryException;
@@ -64,11 +66,41 @@ class ImportContingencies
 
                 foreach ($preview->acceptedRows as $row) {
                     unset($row['source_row_number']);
+                    $communeReference = $row['commune_reference'] ?? null;
+                    $feederReference = $row['feeder_reference'] ?? null;
+                    unset($row['commune_reference'], $row['feeder_reference']);
+
+                    if (is_array($communeReference) && is_array($feederReference)) {
+                        $commune = Commune::query()
+                            ->where('code', $communeReference['code'])
+                            ->orWhereRaw('UPPER(name) = ?', [mb_strtoupper($communeReference['name'], 'UTF-8')])
+                            ->first();
+                        if (! $commune) {
+                            $commune = Commune::query()->create([
+                                'code' => $communeReference['code'],
+                                'name' => $communeReference['name'],
+                                'center_lat' => $communeReference['center_lat'],
+                                'center_lon' => $communeReference['center_lon'],
+                                'active' => true,
+                            ]);
+                        }
+                        $feeder = Feeder::query()->firstOrCreate(
+                            ['code' => $feederReference['code']],
+                            [
+                                'commune_id' => $commune->id,
+                                'name' => $feederReference['name'],
+                                'active' => true,
+                            ],
+                        );
+                        $row['commune_id'] = $commune->id;
+                        $row['feeder_id'] = $feeder->id;
+                    }
+
                     $contingency = Contingency::query()->create($row + [
                         'source_batch_id' => $batch->id,
-                        'affected_total' => 0,
-                        'critical_affected' => 0,
-                        'electrodependent_affected' => 0,
+                        'affected_total' => $row['affected_total'] ?? 0,
+                        'critical_affected' => $row['critical_affected'] ?? 0,
+                        'electrodependent_affected' => $row['electrodependent_affected'] ?? 0,
                         'created_by' => $user->id,
                     ]);
                     $contingency->history()->create([

@@ -1,8 +1,9 @@
 # Importación controlada de contingencias
 
-El módulo implementa el ingreso trazable de contingencias mediante archivos
-sintéticos. No consume actualmente Power On, CIOP ni archivos operacionales
-reales: la primera fuente habilitada es `CSV sintético SIGCEL v1`.
+El módulo implementa el ingreso trazable de contingencias desde dos fuentes:
+`CSV SIGCEL v1`, destinado a archivos preparados con la plantilla del sistema,
+y `Captura Power On`, destinado al paquete operacional entregado por la
+empresa. CIOP no posee un adaptador habilitado.
 
 ## Acceso y flujo
 
@@ -50,6 +51,54 @@ generan registros en `contingency_impacts`. Esas cifras solo deben completarse
 mediante una fuente que entregue impactos individualizados y conserve la misma
 trazabilidad.
 
+## Formato `power_on_snapshot_v1`
+
+La fuente recibe un ZIP de hasta 20 MB que debe contener exactamente cuatro
+archivos TXT de una misma captura:
+
+```text
+AAAAMMDDHHMMSS.txt
+AAAAMMDDHHMMSS_clientes.txt
+AAAAMMDDHHMMSS_ed.txt
+AAAAMMDDHHMMSS_criticos.txt
+```
+
+Los nombres pueden diferir hasta cinco minutos porque Power On genera cada
+reporte de manera consecutiva. El lector comprueba nombres, cabeceras, cantidad
+de columnas, codificación UTF-8 o Windows-1252, tamaño descomprimido y el
+registro final `BDVR` cuando existe. No se admiten carpetas, rutas relativas ni
+archivos adicionales dentro del ZIP.
+
+La normalización aplica las siguientes reglas:
+
+- solo `TIPO_ORDEN=RED` se interpreta como contingencia eléctrica;
+- `ORDER_ID` origina las referencias únicas de la contingencia;
+- `CUSTOMERS` determina el total de clientes afectados;
+- `CUSTOMER_ACCOUNT` se compara en memoria con los NIS de los archivos de
+  electrodependientes y clientes críticos para obtener conteos agregados;
+- la comuna se obtiene por mayoría de clientes vinculados a la orden; si la
+  orden no contiene ese detalle, se asigna el centro territorial más cercano
+  calculado desde la misma captura;
+- las coordenadas UTM WGS84 zona 19 Sur se convierten a latitud y longitud
+  WGS84 antes de persistir;
+- `Nuevo`, `Asignado`, `Suspendido`, `En Progreso` y `Llego` se traducen al
+  flujo de estados interno; la prioridad numérica 1 a 4 se traduce a crítica,
+  alta, media o baja;
+- las comunas existentes se reutilizan por código o nombre y los alimentadores
+  se registran con una referencia determinista por comuna.
+
+El archivo original y sus filas de clientes se procesan en memoria y no se
+conservan. SIGCEL persiste únicamente la orden operacional, comuna,
+alimentador, coordenadas y conteos agregados. No guarda NIS, nombres,
+direcciones, teléfonos, observaciones personales ni cuentas de clientes. La
+comparación de NIS sirve solo para calcular `critical_affected` y
+`electrodependent_affected` durante la importación.
+
+Una orden `RED` sin identificador, alimentador, fecha o coordenadas válidas
+invalida el paquete completo para evitar cargas parciales silenciosas. La
+previsualización muestra duplicados y exige confirmar el mismo SHA-256 que fue
+validado.
+
 ## Resultado y trazabilidad
 
 Un lote puede quedar `Completada`, si todas las filas se incorporaron; `Con
@@ -70,21 +119,25 @@ una sola transacción. Un fallo inesperado revierte todo el lote. Los índices
 únicos de código y OSF constituyen una segunda barrera contra duplicados; si
 otra importación gana una carrera concurrente, se solicita volver a validar.
 
-## Extensión futura
+## Extensión
 
-La lectura está separada mediante `ContingencyImportAdapter`. Una futura fuente
-Power On o CIOP deberá implementar ese contrato y devolver el mismo resultado
-normalizado, sin duplicar la transacción, la auditoría ni las reglas de acceso.
-Su habilitación exige primero confirmar el formato real, el canal de entrega,
-la clasificación de datos y las reglas de conciliación con la empresa.
+La lectura está separada mediante `ContingencyImportAdapter`. Power On utiliza
+el mismo resultado normalizado, transacción, auditoría y reglas de acceso del
+CSV SIGCEL. Una futura fuente CIOP deberá implementar ese contrato y confirmar
+previamente el formato, el canal de entrega y las reglas de conciliación con la
+empresa.
 
 ## Verificación local
 
 ```powershell
 php artisan test --filter=ContingencyImportTest
+php artisan test --filter=PowerOn
 npm run build
 ```
 
 Las pruebas cubren autenticación y roles, previsualización sin escrituras,
 archivos válidos y mixtos, duplicados, integridad por checksum, Windows-1252,
 cabeceras inválidas, descarga de plantilla y reversión transaccional.
+Las pruebas Power On cubren el ZIP de cuatro archivos, codificaciones, tráiler
+`BDVR`, campos multilínea, ventana de captura, conversión UTM, selección de
+órdenes de red, agregación sin datos personales e importación integral.

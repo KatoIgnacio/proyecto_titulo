@@ -201,7 +201,7 @@ export default function Index({ sources, recentBatches, selectedBatch }: ImportP
 
     const validateFile = async () => {
         if (!form.data.file) {
-            setPreviewError('Seleccione un archivo CSV o TXT antes de validarlo.');
+            setPreviewError('Seleccione un archivo CSV, TXT o ZIP antes de validarlo.');
             return;
         }
 
@@ -268,7 +268,7 @@ export default function Index({ sources, recentBatches, selectedBatch }: ImportP
                     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
                         <div>
                             <h2 className="font-bold text-slate-900">1. Seleccionar y validar archivo</h2>
-                            <p className="mt-1 text-xs text-slate-500">Hasta 1.000 filas y 2 MB. Esta fuente incorpora eventos; no carga impactos de clientes.</p>
+                            <p className="mt-1 text-xs text-slate-500">CSV SIGCEL: hasta 2 MB. Captura Power On: ZIP de cuatro archivos y hasta 20 MB.</p>
                         </div>
                         <a href={route('imports.template')} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50">
                             Descargar plantilla CSV
@@ -294,7 +294,7 @@ export default function Index({ sources, recentBatches, selectedBatch }: ImportP
                             <input
                                 ref={fileInput}
                                 type="file"
-                                accept=".csv,.txt,text/csv,text/plain"
+                                accept=".csv,.txt,.zip,text/csv,text/plain,application/zip"
                                 onChange={(event) => {
                                     form.setData('file', event.target.files?.[0] ?? null);
                                     resetPreview();
