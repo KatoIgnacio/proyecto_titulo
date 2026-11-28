@@ -6,13 +6,13 @@
     <style>
         @page { margin: 12mm 10mm 14mm; }
         * { box-sizing: border-box; }
-        body { margin: 0; color: #0f172a; font-family: "DejaVu Sans", sans-serif; font-size: 8px; }
+        body { margin: 0; color: #0f172a; font-family: "DejaVu Sans", sans-serif; font-size: 9.5px; }
         h1, h2, h3, p { margin-top: 0; }
         h1 { font-size: 21px; line-height: 1.15; margin-bottom: 4px; }
         h2 { color: #102a56; font-size: 17px; margin-bottom: 3px; }
         h3 { color: #1e3a5f; font-size: 11px; margin-bottom: 7px; }
         .muted { color: #64748b; }
-        .small { font-size: 7px; }
+        .small { font-size: 8px; }
         .mono { font-family: "DejaVu Sans Mono", monospace; }
         .nowrap { white-space: nowrap; }
         .page-break { page-break-before: always; }
@@ -23,14 +23,14 @@
         .system-logo { height: 52px; width: 52px; }
         .title-block { border-bottom: 3px solid #1646a3; margin-bottom: 10px; padding-bottom: 9px; }
         .eyebrow { color: #1646a3; font-size: 8px; font-weight: bold; letter-spacing: 1.25px; text-transform: uppercase; }
-        .meta { color: #64748b; font-size: 7.5px; }
+        .meta { color: #64748b; font-size: 8.5px; }
         .filters { background: #eff5ff; border: 1px solid #cbdcf7; border-left: 4px solid #1646a3; border-radius: 4px; margin-bottom: 10px; padding: 7px 9px; }
         .filter { display: inline-block; margin: 2px 18px 2px 0; }
         .filter strong { color: #334155; }
         .summary { border-spacing: 6px 0; margin: 0 -6px 10px; width: 101.2%; }
         .summary td { border: 1px solid #d8e2ef; border-bottom: 3px solid #1646a3; border-radius: 4px; padding: 7px 8px; width: 16.66%; }
-        .summary .label { color: #64748b; font-size: 6.2px; font-weight: bold; text-transform: uppercase; }
-        .summary .value { font-size: 14px; font-weight: bold; margin-top: 2px; }
+        .summary .label { color: #64748b; font-size: 7.2px; font-weight: bold; text-transform: uppercase; }
+        .summary .value { font-size: 15px; font-weight: bold; margin-top: 2px; }
         .executive { background: #f8fafc; border: 1px solid #dbe3ee; border-radius: 5px; line-height: 1.55; margin-bottom: 9px; padding: 9px 11px; }
         .executive strong { color: #1646a3; }
         .insights { border-spacing: 6px 0; margin: 0 -6px 9px; width: 101.2%; }
@@ -59,29 +59,29 @@
         table.data { border-collapse: collapse; table-layout: fixed; width: 100%; }
         table.data thead { display: table-header-group; }
         table.data tr { page-break-inside: avoid; }
-        table.data th { background: #102a56; color: #fff; font-size: 6.2px; padding: 6px 4px; text-align: left; text-transform: uppercase; }
-        table.data td { border-bottom: 1px solid #e2e8f0; line-height: 1.35; padding: 5px 4px; vertical-align: top; }
+        table.data th { background: #102a56; color: #fff; font-size: 7.2px; padding: 7px 5px; text-align: left; text-transform: uppercase; }
+        table.data td { border-bottom: 1px solid #e2e8f0; line-height: 1.45; padding: 6px 5px; vertical-align: top; }
         table.data tbody tr:nth-child(even) { background: #f8fafc; }
         table.data .num { text-align: right; }
         .trend-table { margin-top: 8px; }
         .trend-table td, .trend-table th { padding-bottom: 4px !important; padding-top: 4px !important; }
-        .contingency-card { border: 1px solid #cbd5e1; border-radius: 4px; margin-bottom: 7px; }
+        .contingency-card { border: 1px solid #cbd5e1; border-radius: 4px; margin-bottom: 10px; page-break-inside: avoid; }
         .card-summary { border-collapse: collapse; table-layout: fixed; width: 100%; }
-        .card-summary td { border-right: 1px solid #e2e8f0; padding: 5px 6px; vertical-align: top; }
+        .card-summary td { border-right: 1px solid #e2e8f0; padding: 7px 8px; vertical-align: top; }
         .card-summary td:last-child { border-right: 0; }
-        .field-label { color: #64748b; font-size: 5.7px; font-weight: bold; letter-spacing: .25px; text-transform: uppercase; }
-        .field-value { color: #0f172a; font-size: 7px; font-weight: bold; margin-top: 1px; }
-        .card-description { background: #fff; border-top: 1px solid #e2e8f0; color: #475569; font-size: 6.2px; padding: 4px 6px; }
+        .field-label { color: #64748b; font-size: 7.2px; font-weight: bold; letter-spacing: .25px; text-transform: uppercase; }
+        .field-value { color: #0f172a; font-size: 9px; font-weight: bold; margin-top: 2px; }
+        .card-description { background: #fff; border-top: 1px solid #e2e8f0; color: #475569; font-size: 8.2px; line-height: 1.45; padding: 6px 8px; }
         .card-description strong { color: #0f172a; }
-        .timeline-cell { background: #f4f7fb; border-top: 1px solid #dbe3ee; color: #334155; padding: 5px 7px; }
-        .timeline-title { color: #1646a3; font-size: 6.4px; font-weight: bold; letter-spacing: .4px; text-transform: uppercase; }
-        .timeline-event { border-left: 2px solid #93c5fd; display: inline-block; margin: 3px 12px 2px 0; padding-left: 5px; vertical-align: top; width: 30%; }
+        .timeline-cell { background: #f4f7fb; border-top: 1px solid #dbe3ee; color: #334155; padding: 7px 9px; }
+        .timeline-title { color: #1646a3; font-size: 7.5px; font-weight: bold; letter-spacing: .4px; text-transform: uppercase; }
+        .timeline-event { border-left: 2px solid #93c5fd; display: block; margin: 5px 0 2px; padding: 2px 0 2px 7px; width: 100%; }
         .timeline-event strong { color: #0f172a; }
-        .timeline-note { color: #64748b; font-size: 6px; margin-top: 1px; }
-        .tag { background: #e8eef6; border-radius: 7px; display: inline-block; font-size: 6px; margin-top: 2px; padding: 1px 5px; }
+        .timeline-note { color: #64748b; font-size: 7.5px; margin-top: 2px; }
+        .tag { background: #e8eef6; border-radius: 7px; display: inline-block; font-size: 7px; margin-top: 3px; padding: 1px 6px; }
         .empty { color: #64748b; padding: 24px !important; text-align: center; }
         .ethics { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 4px; color: #166534; font-size: 6.8px; margin-top: 9px; padding: 6px 8px; }
-        footer { bottom: -9mm; color: #64748b; font-size: 6.7px; left: 0; position: fixed; right: 0; text-align: center; }
+        footer { bottom: -9mm; color: #64748b; font-size: 7.5px; left: 0; position: fixed; right: 0; text-align: center; }
         .page:after { content: counter(page); }
     </style>
 </head>
@@ -329,26 +329,24 @@
     @endif
 
     @if ($includesDetail)
-    @forelse ($rows->chunk(4) as $chunkIndex => $rowChunk)
+    @forelse ($rows->chunk(2) as $chunkIndex => $rowChunk)
         <section class="page-break">
             <div class="section-head">
-                <div class="section-kicker">Detalle operacional · Página de fichas {{ $chunkIndex + 1 }} de {{ $rows->chunk(4)->count() }}</div>
-                <h2>{{ $chunkIndex === 0 ? 'Desarrollo y evolución por contingencia' : 'Desarrollo y evolución por contingencia (continuación)' }}</h2>
-                <p class="muted">Cada ficha integra ubicación, estado, criticidad, causa, impacto, fechas, duración y la secuencia completa de hitos históricos asociados.</p>
+                <div class="section-kicker">Detalle operacional · Página {{ $chunkIndex + 1 }} de {{ $rows->chunk(2)->count() }}</div>
+                <h2>{{ $chunkIndex === 0 ? 'Detalle de contingencias' : 'Detalle de contingencias (continuación)' }}</h2>
+                <p class="muted">Identificación, impacto y evolución de las contingencias seleccionadas.</p>
             </div>
 
             @foreach ($rowChunk as $row)
                 <div class="contingency-card">
                     <table class="card-summary">
                         <tr>
-                            <td style="width: 13%"><div class="field-label">Contingencia</div><div class="field-value mono">{{ $row['code'] }}</div><div class="muted mono small">{{ $row['osf_code'] }}</div></td>
-                            <td style="width: 12%"><div class="field-label">Ubicación</div><div class="field-value">{{ $row['commune'] }}</div><div class="muted mono small">{{ $row['feeder'] }}</div></td>
-                            <td style="width: 10%"><div class="field-label">Estado</div><div class="field-value">{{ $row['status'] }}</div><div class="tag">{{ $row['priority'] }}</div></td>
-                            <td style="width: 11%"><div class="field-label">Impacto</div><div class="field-value">{{ number_format($row['affected_total'], 0, ',', '.') }} afectados</div><div class="muted small">{{ number_format($row['critical_affected'], 0, ',', '.') }} crít. · {{ number_format($row['electrodependent_affected'], 0, ',', '.') }} elect.</div></td>
-                            <td style="width: 13%"><div class="field-label">Inicio</div><div class="field-value">{{ $row['started_at'] }}</div></td>
-                            <td style="width: 13%"><div class="field-label">Reposición estimada</div><div class="field-value">{{ $row['estimated_restore_at'] !== '' ? $row['estimated_restore_at'] : 'Sin registro' }}</div></td>
-                            <td style="width: 13%"><div class="field-label">Reposición efectiva</div><div class="field-value">{{ $row['restored_at'] !== '' ? $row['restored_at'] : 'Pendiente' }}</div></td>
-                            <td style="width: 15%"><div class="field-label">Duración y trazabilidad</div><div class="field-value">{{ $row['duration_minutes'] === null ? 'S/R' : number_format($row['duration_minutes'], 0, ',', '.').' min' }}</div><div class="muted small">{{ number_format($row['history_count'] ?? 0, 0, ',', '.') }} hitos</div></td>
+                            <td style="width: 17%"><div class="field-label">Contingencia</div><div class="field-value mono">{{ $row['code'] }}</div><div class="muted mono small">OSF {{ $row['osf_code'] }}</div></td>
+                            <td style="width: 17%"><div class="field-label">Ubicación</div><div class="field-value">{{ $row['commune'] }}</div><div class="muted mono small">{{ $row['feeder'] }}</div></td>
+                            <td style="width: 14%"><div class="field-label">Estado</div><div class="field-value">{{ $row['status'] }}</div><div class="tag">{{ $row['priority'] }}</div></td>
+                            <td style="width: 18%"><div class="field-label">Impacto</div><div class="field-value">{{ number_format($row['affected_total'], 0, ',', '.') }} afectados</div><div class="muted small">{{ number_format($row['critical_affected'], 0, ',', '.') }} críticos · {{ number_format($row['electrodependent_affected'], 0, ',', '.') }} electrodependientes</div></td>
+                            <td style="width: 17%"><div class="field-label">Inicio</div><div class="field-value">{{ $row['started_at'] }}</div></td>
+                            <td style="width: 17%"><div class="field-label">Reposición</div><div class="field-value">{{ $row['restored_at'] !== '' ? $row['restored_at'] : 'Pendiente' }}</div><div class="muted small">Duración: {{ $row['duration_minutes'] === null ? 'sin registro' : number_format($row['duration_minutes'], 0, ',', '.').' min' }}</div></td>
                         </tr>
                     </table>
                     <div class="card-description"><strong>{{ $row['cause'] }}.</strong> {{ $row['description'] }}</div>
@@ -357,7 +355,7 @@
                         @forelse ($row['history'] as $event)
                             <div class="timeline-event">
                                 <strong>{{ $event['event_at'] }} · {{ $event['status'] }}</strong>
-                                <div class="timeline-note">{{ $event['note'] }} · {{ $event['responsible'] }} ({{ $event['source'] }})</div>
+                                <div class="timeline-note">{{ $event['note'] }} · {{ $event['responsible'] }}</div>
                             </div>
                         @empty
                             <span class="muted">Sin hitos históricos registrados.</span>
@@ -368,7 +366,7 @@
         </section>
     @empty
         <section class="page-break">
-            <div class="section-head"><h2>Desarrollo y evolución por contingencia</h2></div>
+            <div class="section-head"><h2>Detalle de contingencias</h2></div>
             <div class="empty">No existen contingencias para los filtros seleccionados.</div>
         </section>
     @endforelse

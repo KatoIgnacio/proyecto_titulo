@@ -155,6 +155,8 @@ class OperationalInterfaceContentTest extends TestCase
         $dashboard = (string) file_get_contents(base_path('resources/js/Pages/Dashboard.tsx'));
         $detail = (string) file_get_contents(base_path('resources/js/Pages/Contingencies/Show.tsx'));
         $registration = (string) file_get_contents(base_path('resources/js/Pages/Auth/Register.tsx'));
+        $reports = (string) file_get_contents(base_path('resources/js/Pages/Reports/Index.tsx'));
+        $reportPdf = (string) file_get_contents(base_path('resources/views/reports/contingencies-pdf.blade.php'));
 
         $this->assertStringContainsString('rel="icon"', $shell);
         $this->assertStringContainsString("'SIGCEL Luzparral'", $app);
@@ -173,6 +175,15 @@ class OperationalInterfaceContentTest extends TestCase
         $this->assertStringContainsString('las más recientes primero', $dashboard);
         $this->assertStringContainsString('Clientes afectados activos', $dashboard);
         $this->assertStringContainsString('por suministro con duración registrada', $dashboard);
+        $this->assertStringNotContainsString('Detalle de contingencia', $authenticatedLayout);
+        $this->assertStringContainsString('>Detalle de contingencia</h1>', $detail);
+        $this->assertStringContainsString('1. Defina la información que necesita', $reports);
+        $this->assertStringContainsString('2. Seleccione el documento a generar', $reports);
+        $this->assertStringNotContainsString('Aproximadamente', $reports);
+        $this->assertStringContainsString('font-size: 9.5px', $reportPdf);
+        $this->assertStringContainsString('$rows->chunk(2)', $reportPdf);
+        $this->assertStringContainsString('Detalle de contingencias', $reportPdf);
+        $this->assertStringNotContainsString('Reposición estimada</div>', $reportPdf);
     }
 
     public function test_commune_and_status_distributions_use_separate_complementary_pie_charts(): void

@@ -111,27 +111,21 @@ const reportTypeOptions: Array<{
     value: ReportType;
     title: string;
     description: string;
-    contents: string;
-    recommended?: boolean;
 }> = [
     {
         value: 'executive',
         title: 'Resumen ejecutivo',
-        description: 'Para revisar el comportamiento general y apoyar decisiones sin recorrer cada expediente.',
-        contents: 'Indicadores, mapa, gráficos, evolución temporal y comunas más afectadas.',
-        recommended: true,
+        description: 'Indicadores, gráficos, evolución temporal y comunas más afectadas.',
     },
     {
         value: 'development',
         title: 'Desarrollo de contingencias',
-        description: 'Para consultar la evolución y trazabilidad de las contingencias incluidas por los filtros.',
-        contents: 'Mapa, fichas operacionales, causas, impacto, duración y cambios de estado.',
+        description: 'Fichas legibles con impacto, fechas y evolución de cada contingencia.',
     },
     {
         value: 'complete',
         title: 'Informe integral',
-        description: 'Para auditoría, respaldo académico o revisión exhaustiva de la selección.',
-        contents: 'Resumen ejecutivo, mapa, gráficos y desarrollo completo de cada contingencia.',
+        description: 'Resumen ejecutivo y detalle de todas las contingencias seleccionadas.',
     },
 ];
 
@@ -253,12 +247,6 @@ export default function Index({ filters, referenceDate, filterOptions, summary, 
         }
     };
 
-    const detailPages = Math.max(1, Math.ceil(results.total / 4));
-    const estimatedPages = reportType === 'executive'
-        ? 3
-        : reportType === 'development'
-            ? 1 + detailPages
-            : 3 + detailPages;
     const selectedReport = reportTypeOptions.find((option) => option.value === reportType) ?? reportTypeOptions[0];
 
     const submit = (event: FormEvent) => {
@@ -308,6 +296,10 @@ export default function Index({ filters, referenceDate, filterOptions, summary, 
             <div className="space-y-6 p-4 sm:p-6 lg:p-8">
                 <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                     <form onSubmit={submit} className="space-y-4">
+                        <div>
+                            <h2 className="text-lg font-black text-slate-900">1. Defina la información que necesita</h2>
+                            <p className="mt-1 text-sm text-slate-500">Seleccione el período y, si corresponde, acote los resultados por ubicación, estado o prioridad.</p>
+                        </div>
                         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                             <PeriodFields
                                 value={form}
@@ -372,7 +364,7 @@ export default function Index({ filters, referenceDate, filterOptions, summary, 
                             </label>
 
                             <div className="flex items-end gap-2">
-                                <button type="submit" className="h-[42px] flex-1 rounded-lg bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700">Aplicar</button>
+                                <button type="submit" className="h-[42px] flex-1 rounded-lg bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700">Aplicar filtros</button>
                                 <button type="button" onClick={reset} className="h-[42px] rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-600 hover:border-blue-400 hover:text-blue-700">Limpiar filtros</button>
                             </div>
                         </div>
@@ -392,7 +384,7 @@ export default function Index({ filters, referenceDate, filterOptions, summary, 
                 <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                            <h2 className="text-lg font-black text-slate-900">¿Qué informe necesita generar?</h2>
+                            <h2 className="text-lg font-black text-slate-900">2. Seleccione el documento a generar</h2>
                         </div>
                         <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
                             {numberFormatter.format(results.total)} contingencias seleccionadas
@@ -402,12 +394,6 @@ export default function Index({ filters, referenceDate, filterOptions, summary, 
                     <div className="mt-5 grid gap-4 lg:grid-cols-3">
                         {reportTypeOptions.map((option) => {
                             const selected = option.value === reportType;
-                            const optionPages = option.value === 'executive'
-                                ? 3
-                                : option.value === 'development'
-                                    ? 1 + detailPages
-                                    : 3 + detailPages;
-
                             return (
                                 <button
                                     key={option.value}
@@ -420,7 +406,6 @@ export default function Index({ filters, referenceDate, filterOptions, summary, 
                                         <div>
                                             <div className="flex flex-wrap items-center gap-2">
                                                 <h3 className="font-black text-slate-900">{option.title}</h3>
-                                                {option.recommended && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">Recomendado</span>}
                                             </div>
                                             <p className="mt-2 text-sm leading-5 text-slate-600">{option.description}</p>
                                         </div>
@@ -428,8 +413,6 @@ export default function Index({ filters, referenceDate, filterOptions, summary, 
                                             {selected && <span className="h-2 w-2 rounded-full bg-white" />}
                                         </span>
                                     </div>
-                                    <p className="mt-3 border-t border-slate-200 pt-3 text-xs font-semibold leading-5 text-slate-500">{option.contents}</p>
-                                    <p className="mt-2 text-xs font-bold text-blue-700">Aproximadamente {numberFormatter.format(optionPages)} páginas</p>
                                 </button>
                             );
                         })}
@@ -438,10 +421,7 @@ export default function Index({ filters, referenceDate, filterOptions, summary, 
                     <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
                         <div>
                             <p className="font-bold text-slate-900">{selectedReport.title}</p>
-                            <p className="mt-1 text-sm text-slate-600">
-                                El documento tendrá aproximadamente {numberFormatter.format(estimatedPages)} páginas.
-                                {reportType !== 'executive' && results.total > 40 && ' Conviene acotar el período o buscar una contingencia específica si no necesita toda la selección.'}
-                            </p>
+                            <p className="mt-1 text-sm text-slate-600">{selectedReport.description}</p>
                         </div>
                         <a href={exportUrl('reports.pdf', reportType)} className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700">
                             <Icon path={<path d="M6 2h9l4 4v16H6V2Zm9 0v5h5M9 12h7m-7 4h7" />} />

@@ -675,8 +675,8 @@ export default function Show({ contingency, impactSummary, history, fieldReports
                 <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
                     <div>
                         <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-blue-600">Expediente operacional</p>
-                        <h1 className="mt-1 font-mono text-xl font-black text-slate-900 sm:text-2xl">{contingency.code}</h1>
-                        <p className="mt-1 text-sm text-slate-500">Registro consolidado del evento y su trazabilidad histórica.</p>
+                        <h1 className="mt-1 text-xl font-black text-slate-900 sm:text-2xl">Detalle de contingencia</h1>
+                        <p className="mt-1 text-sm text-slate-500"><span className="font-mono font-semibold text-slate-700">{contingency.code}</span> · Registro consolidado del evento y su trazabilidad histórica.</p>
                     </div>
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                         <label className="text-xs font-semibold text-slate-600">

@@ -60,7 +60,6 @@ export default function Authenticated({
     const dashboardActive = route().current('dashboard');
     const mapActive = route().current('contingencies.map');
     const weatherActive = route().current('weather.forecast');
-    const detailActive = route().current('contingencies.show');
     const searchActive = route().current('contingencies.search');
     const reportsActive = route().current('reports.*');
     const importsActive = route().current('imports.*');
@@ -96,21 +95,6 @@ export default function Authenticated({
                 Pronóstico meteorológico
             </Link>
             )}
-
-            <div
-                className={`flex items-center justify-between rounded-lg px-3 py-3 text-sm font-semibold ${detailActive ? activeClass : 'text-slate-400'}`}
-                title={detailActive ? 'Expediente seleccionado' : 'Selecciona una contingencia desde el panel o el mapa'}
-            >
-                <span className="flex items-center gap-3">
-                    <Icon name="list" />
-                    Detalle de contingencia
-                </span>
-                {!detailActive && (
-                    <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-slate-400">
-                        Selecciona
-                    </span>
-                )}
-            </div>
 
             <Link
                 href={route('contingencies.search')}
