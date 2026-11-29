@@ -65,20 +65,24 @@
         table.data .num { text-align: right; }
         .trend-table { margin-top: 8px; }
         .trend-table td, .trend-table th { padding-bottom: 4px !important; padding-top: 4px !important; }
+        .detail-page .section-head { margin-bottom: 14px; }
+        .detail-page .muted { font-size: 9.5px; }
         .contingency-card { border: 1px solid #cbd5e1; border-radius: 4px; margin-bottom: 10px; page-break-inside: avoid; }
         .card-summary { border-collapse: collapse; table-layout: fixed; width: 100%; }
-        .card-summary td { border-right: 1px solid #e2e8f0; padding: 7px 8px; vertical-align: top; }
+        .card-summary td { border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; padding: 11px 12px; vertical-align: top; }
+        .card-summary tr:last-child td { border-bottom: 0; }
         .card-summary td:last-child { border-right: 0; }
-        .field-label { color: #64748b; font-size: 7.2px; font-weight: bold; letter-spacing: .25px; text-transform: uppercase; }
-        .field-value { color: #0f172a; font-size: 9px; font-weight: bold; margin-top: 2px; }
-        .card-description { background: #fff; border-top: 1px solid #e2e8f0; color: #475569; font-size: 8.2px; line-height: 1.45; padding: 6px 8px; }
+        .field-label { color: #64748b; font-size: 8.5px; font-weight: bold; letter-spacing: .35px; text-transform: uppercase; }
+        .field-value { color: #0f172a; font-size: 11px; font-weight: bold; line-height: 1.35; margin-top: 3px; }
+        .detail-page .card-summary .small { font-size: 9px; line-height: 1.4; margin-top: 2px; }
+        .card-description { background: #fff; border-top: 1px solid #e2e8f0; color: #475569; font-size: 9.5px; line-height: 1.55; padding: 10px 12px; }
         .card-description strong { color: #0f172a; }
-        .timeline-cell { background: #f4f7fb; border-top: 1px solid #dbe3ee; color: #334155; padding: 7px 9px; }
-        .timeline-title { color: #1646a3; font-size: 7.5px; font-weight: bold; letter-spacing: .4px; text-transform: uppercase; }
-        .timeline-event { border-left: 2px solid #93c5fd; display: block; margin: 5px 0 2px; padding: 2px 0 2px 7px; width: 100%; }
+        .timeline-cell { background: #f4f7fb; border-top: 1px solid #dbe3ee; color: #334155; padding: 11px 12px; }
+        .timeline-title { color: #1646a3; font-size: 8.5px; font-weight: bold; letter-spacing: .4px; text-transform: uppercase; }
+        .timeline-event { border-left: 3px solid #93c5fd; display: block; font-size: 10px; margin: 8px 0 3px; padding: 3px 0 3px 9px; width: 100%; }
         .timeline-event strong { color: #0f172a; }
-        .timeline-note { color: #64748b; font-size: 7.5px; margin-top: 2px; }
-        .tag { background: #e8eef6; border-radius: 7px; display: inline-block; font-size: 7px; margin-top: 3px; padding: 1px 6px; }
+        .timeline-note { color: #64748b; font-size: 9px; line-height: 1.45; margin-top: 3px; }
+        .tag { background: #e8eef6; border-radius: 8px; display: inline-block; font-size: 8.5px; margin-top: 4px; padding: 2px 7px; }
         .empty { color: #64748b; padding: 24px !important; text-align: center; }
         .ethics { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 4px; color: #166534; font-size: 6.8px; margin-top: 9px; padding: 6px 8px; }
         footer { bottom: -9mm; color: #64748b; font-size: 7.5px; left: 0; position: fixed; right: 0; text-align: center; }
@@ -329,40 +333,40 @@
     @endif
 
     @if ($includesDetail)
-    @forelse ($rows->chunk(2) as $chunkIndex => $rowChunk)
-        <section class="page-break">
+    @forelse ($rows as $rowIndex => $row)
+        <section class="page-break detail-page">
             <div class="section-head">
-                <div class="section-kicker">Detalle operacional · Página {{ $chunkIndex + 1 }} de {{ $rows->chunk(2)->count() }}</div>
-                <h2>{{ $chunkIndex === 0 ? 'Detalle de contingencias' : 'Detalle de contingencias (continuación)' }}</h2>
+                <div class="section-kicker">Detalle operacional · Ficha {{ $rowIndex + 1 }} de {{ $rows->count() }}</div>
+                <h2>{{ $rowIndex === 0 ? 'Detalle de contingencias' : 'Detalle de contingencias (continuación)' }}</h2>
                 <p class="muted">Identificación, impacto y evolución de las contingencias seleccionadas.</p>
             </div>
 
-            @foreach ($rowChunk as $row)
-                <div class="contingency-card">
-                    <table class="card-summary">
-                        <tr>
-                            <td style="width: 17%"><div class="field-label">Contingencia</div><div class="field-value mono">{{ $row['code'] }}</div><div class="muted mono small">OSF {{ $row['osf_code'] }}</div></td>
-                            <td style="width: 17%"><div class="field-label">Ubicación</div><div class="field-value">{{ $row['commune'] }}</div><div class="muted mono small">{{ $row['feeder'] }}</div></td>
-                            <td style="width: 14%"><div class="field-label">Estado</div><div class="field-value">{{ $row['status'] }}</div><div class="tag">{{ $row['priority'] }}</div></td>
-                            <td style="width: 18%"><div class="field-label">Impacto</div><div class="field-value">{{ number_format($row['affected_total'], 0, ',', '.') }} afectados</div><div class="muted small">{{ number_format($row['critical_affected'], 0, ',', '.') }} críticos · {{ number_format($row['electrodependent_affected'], 0, ',', '.') }} electrodependientes</div></td>
-                            <td style="width: 17%"><div class="field-label">Inicio</div><div class="field-value">{{ $row['started_at'] }}</div></td>
-                            <td style="width: 17%"><div class="field-label">Reposición</div><div class="field-value">{{ $row['restored_at'] !== '' ? $row['restored_at'] : 'Pendiente' }}</div><div class="muted small">Duración: {{ $row['duration_minutes'] === null ? 'sin registro' : number_format($row['duration_minutes'], 0, ',', '.').' min' }}</div></td>
-                        </tr>
-                    </table>
-                    <div class="card-description"><strong>{{ $row['cause'] }}.</strong> {{ $row['description'] }}</div>
-                    <div class="timeline-cell">
-                        <div class="timeline-title">Evolución cronológica</div>
-                        @forelse ($row['history'] as $event)
-                            <div class="timeline-event">
-                                <strong>{{ $event['event_at'] }} · {{ $event['status'] }}</strong>
-                                <div class="timeline-note">{{ $event['note'] }} · {{ $event['responsible'] }}</div>
-                            </div>
-                        @empty
-                            <span class="muted">Sin hitos históricos registrados.</span>
-                        @endforelse
-                    </div>
+            <div class="contingency-card">
+                <table class="card-summary">
+                    <tr>
+                        <td style="width: 33.33%"><div class="field-label">Contingencia</div><div class="field-value mono">{{ $row['code'] }}</div><div class="muted mono small">OSF {{ $row['osf_code'] }}</div></td>
+                        <td style="width: 33.33%"><div class="field-label">Ubicación</div><div class="field-value">{{ $row['commune'] }}</div><div class="muted mono small">{{ $row['feeder'] }}</div></td>
+                        <td style="width: 33.33%"><div class="field-label">Estado</div><div class="field-value">{{ $row['status'] }}</div><div class="tag">{{ $row['priority'] }}</div></td>
+                    </tr>
+                    <tr>
+                        <td><div class="field-label">Impacto</div><div class="field-value">{{ number_format($row['affected_total'], 0, ',', '.') }} afectados</div><div class="muted small">{{ number_format($row['critical_affected'], 0, ',', '.') }} críticos · {{ number_format($row['electrodependent_affected'], 0, ',', '.') }} electrodependientes</div></td>
+                        <td><div class="field-label">Inicio</div><div class="field-value">{{ $row['started_at'] }}</div></td>
+                        <td><div class="field-label">Reposición</div><div class="field-value">{{ $row['restored_at'] !== '' ? $row['restored_at'] : 'Pendiente' }}</div><div class="muted small">Duración: {{ $row['duration_minutes'] === null ? 'sin registro' : number_format($row['duration_minutes'], 0, ',', '.').' min' }}</div></td>
+                    </tr>
+                </table>
+                <div class="card-description"><strong>{{ $row['cause'] }}.</strong> {{ $row['description'] }}</div>
+                <div class="timeline-cell">
+                    <div class="timeline-title">Evolución cronológica</div>
+                    @forelse ($row['history'] as $event)
+                        <div class="timeline-event">
+                            <strong>{{ $event['event_at'] }} · {{ $event['status'] }}</strong>
+                            <div class="timeline-note">{{ $event['note'] }} · {{ $event['responsible'] }}</div>
+                        </div>
+                    @empty
+                        <span class="muted">Sin hitos históricos registrados.</span>
+                    @endforelse
                 </div>
-            @endforeach
+            </div>
         </section>
     @empty
         <section class="page-break">
