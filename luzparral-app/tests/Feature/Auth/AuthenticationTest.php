@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -26,7 +27,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('dashboard'));
     }
 
     public function test_inactive_users_cannot_authenticate(): void
@@ -64,7 +65,7 @@ class AuthenticationTest extends TestCase
         $response = $this->actingAs($user)->post('/logout');
 
         $this->assertGuest();
-        $response->assertRedirect('/');
+        $response->assertRedirect(route('login'));
     }
 
     public function test_remember_input_does_not_create_a_persistent_login_cookie(): void
@@ -78,5 +79,29 @@ class AuthenticationTest extends TestCase
         ])->assertCookieMissing(Auth::guard('web')->getRecallerName());
 
         $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_authentication_redirects_keep_the_public_subdirectory(): void
+    {
+        config()->set('app.url', 'https://parra.chillan.ubiobio.cl/sigcel');
+        URL::forceRootUrl('https://parra.chillan.ubiobio.cl/sigcel');
+        URL::forceScheme('https');
+        $user = User::factory()->create();
+
+        $this->withHeader('Referer', 'https://parra.chillan.ubiobio.cl/sigcel/login')
+            ->post('http://localhost/login', [
+                'email' => $user->email,
+                'password' => 'wrong-password',
+            ])
+            ->assertRedirect('https://parra.chillan.ubiobio.cl/sigcel/login');
+
+        $this->post('http://localhost/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect('https://parra.chillan.ubiobio.cl/sigcel/dashboard');
+
+        $this->actingAs($user)
+            ->post('http://localhost/logout')
+            ->assertRedirect('https://parra.chillan.ubiobio.cl/sigcel/login');
     }
 }
