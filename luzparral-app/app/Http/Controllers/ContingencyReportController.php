@@ -161,7 +161,7 @@ class ContingencyReportController extends Controller
             'companyLogo' => $this->reports->imageDataUri('images/logo-luzparral.png'),
             'systemLogo' => $this->reports->imageDataUri('images/logo-sigcel-transparente.png'),
         ])->render(), 'UTF-8');
-        $dompdf->setPaper('a4', $reportType === 'executive' ? 'portrait' : 'landscape');
+        $dompdf->setPaper('a4', 'portrait');
         $dompdf->render();
 
         $filename = $definition['filename'].'-'.$generatedAt->format('Ymd-His').'.pdf';

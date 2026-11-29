@@ -182,9 +182,9 @@ class OperationalInterfaceContentTest extends TestCase
         $this->assertStringContainsString('2. Seleccione el documento a generar', $reports);
         $this->assertStringNotContainsString('Aproximadamente', $reports);
         $this->assertStringContainsString('font-size: 9.5px', $reportPdf);
-        $this->assertStringContainsString('@forelse ($rows as $rowIndex => $row)', $reportPdf);
-        $this->assertStringContainsString('font-size: 11px', $reportPdf);
-        $this->assertStringContainsString('Ficha {{ $rowIndex + 1 }} de {{ $rows->count() }}', $reportPdf);
+        $this->assertStringContainsString('$rows->chunk(2)', $reportPdf);
+        $this->assertStringContainsString('font-size: 13.5px', $reportPdf);
+        $this->assertStringContainsString('hasta dos fichas por página', $reportPdf);
         $this->assertStringContainsString('Detalle de contingencias', $reportPdf);
         $this->assertStringNotContainsString('Reposición estimada</div>', $reportPdf);
     }

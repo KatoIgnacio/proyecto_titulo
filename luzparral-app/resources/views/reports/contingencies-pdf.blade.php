@@ -6,13 +6,13 @@
     <style>
         @page { margin: 12mm 10mm 14mm; }
         * { box-sizing: border-box; }
-        body { margin: 0; color: #0f172a; font-family: "DejaVu Sans", sans-serif; font-size: 9.5px; }
+        body { margin: 0; color: #0f172a; font-family: "DejaVu Sans", sans-serif; font-size: 11px; }
         h1, h2, h3, p { margin-top: 0; }
         h1 { font-size: 21px; line-height: 1.15; margin-bottom: 4px; }
         h2 { color: #102a56; font-size: 17px; margin-bottom: 3px; }
         h3 { color: #1e3a5f; font-size: 11px; margin-bottom: 7px; }
         .muted { color: #64748b; }
-        .small { font-size: 8px; }
+        .small { font-size: 9.5px; }
         .mono { font-family: "DejaVu Sans Mono", monospace; }
         .nowrap { white-space: nowrap; }
         .page-break { page-break-before: always; }
@@ -23,23 +23,23 @@
         .system-logo { height: 52px; width: 52px; }
         .title-block { border-bottom: 3px solid #1646a3; margin-bottom: 10px; padding-bottom: 9px; }
         .eyebrow { color: #1646a3; font-size: 8px; font-weight: bold; letter-spacing: 1.25px; text-transform: uppercase; }
-        .meta { color: #64748b; font-size: 8.5px; }
+        .meta { color: #64748b; font-size: 10px; }
         .filters { background: #eff5ff; border: 1px solid #cbdcf7; border-left: 4px solid #1646a3; border-radius: 4px; margin-bottom: 10px; padding: 7px 9px; }
         .filter { display: inline-block; margin: 2px 18px 2px 0; }
         .filter strong { color: #334155; }
         .summary { border-spacing: 6px 0; margin: 0 -6px 10px; width: 101.2%; }
-        .summary td { border: 1px solid #d8e2ef; border-bottom: 3px solid #1646a3; border-radius: 4px; padding: 7px 8px; width: 16.66%; }
-        .summary .label { color: #64748b; font-size: 7.2px; font-weight: bold; text-transform: uppercase; }
-        .summary .value { font-size: 15px; font-weight: bold; margin-top: 2px; }
+        .summary td { border: 1px solid #d8e2ef; border-bottom: 3px solid #1646a3; border-radius: 4px; padding: 9px 10px; width: 33.33%; }
+        .summary .label { color: #64748b; font-size: 8.5px; font-weight: bold; text-transform: uppercase; }
+        .summary .value { font-size: 17px; font-weight: bold; margin-top: 3px; }
         .executive { background: #f8fafc; border: 1px solid #dbe3ee; border-radius: 5px; line-height: 1.55; margin-bottom: 9px; padding: 9px 11px; }
         .executive strong { color: #1646a3; }
         .insights { border-spacing: 6px 0; margin: 0 -6px 9px; width: 101.2%; }
-        .insights td { background: #fff; border: 1px solid #dbe3ee; border-radius: 4px; padding: 7px 8px; vertical-align: top; width: 25%; }
-        .insight-label { color: #64748b; font-size: 6.2px; font-weight: bold; text-transform: uppercase; }
-        .insight-value { color: #102a56; font-size: 11px; font-weight: bold; margin: 2px 0; }
+        .insights td { background: #fff; border: 1px solid #dbe3ee; border-radius: 4px; padding: 9px 10px; vertical-align: top; width: 50%; }
+        .insight-label { color: #64748b; font-size: 8.5px; font-weight: bold; text-transform: uppercase; }
+        .insight-value { color: #102a56; font-size: 13px; font-weight: bold; margin: 3px 0; }
         .chart-card, .map-card { border: 1px solid #dbe3ee; border-radius: 5px; padding: 8px 10px; }
-        .chart-card img { display: block; height: 205px; width: 100%; }
-        .map-card img { display: block; height: 205px; object-fit: contain; width: 100%; }
+        .chart-card img { display: block; height: 240px; width: 100%; }
+        .map-card img { display: block; height: 240px; object-fit: contain; width: 100%; }
         .visual-grid { border-collapse: separate; border-spacing: 8px 0; margin: 0 -8px; width: 101.6%; }
         .visual-grid td { vertical-align: top; width: 50%; }
         .visual-grid .chart-card img, .visual-grid .map-card img { height: 172px; object-fit: contain; }
@@ -59,30 +59,30 @@
         table.data { border-collapse: collapse; table-layout: fixed; width: 100%; }
         table.data thead { display: table-header-group; }
         table.data tr { page-break-inside: avoid; }
-        table.data th { background: #102a56; color: #fff; font-size: 7.2px; padding: 7px 5px; text-align: left; text-transform: uppercase; }
-        table.data td { border-bottom: 1px solid #e2e8f0; line-height: 1.45; padding: 6px 5px; vertical-align: top; }
+        table.data th { background: #102a56; color: #fff; font-size: 9px; padding: 8px 6px; text-align: left; text-transform: uppercase; }
+        table.data td { border-bottom: 1px solid #e2e8f0; font-size: 9.5px; line-height: 1.45; padding: 7px 6px; vertical-align: top; }
         table.data tbody tr:nth-child(even) { background: #f8fafc; }
         table.data .num { text-align: right; }
         .trend-table { margin-top: 8px; }
         .trend-table td, .trend-table th { padding-bottom: 4px !important; padding-top: 4px !important; }
         .detail-page .section-head { margin-bottom: 14px; }
-        .detail-page .muted { font-size: 9.5px; }
+        .detail-page .muted { font-size: 10px; }
         .contingency-card { border: 1px solid #cbd5e1; border-radius: 4px; margin-bottom: 10px; page-break-inside: avoid; }
         .card-summary { border-collapse: collapse; table-layout: fixed; width: 100%; }
-        .card-summary td { border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; padding: 11px 12px; vertical-align: top; }
+        .card-summary td { border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; padding: 9px 10px; vertical-align: top; }
         .card-summary tr:last-child td { border-bottom: 0; }
         .card-summary td:last-child { border-right: 0; }
-        .field-label { color: #64748b; font-size: 8.5px; font-weight: bold; letter-spacing: .35px; text-transform: uppercase; }
-        .field-value { color: #0f172a; font-size: 11px; font-weight: bold; line-height: 1.35; margin-top: 3px; }
-        .detail-page .card-summary .small { font-size: 9px; line-height: 1.4; margin-top: 2px; }
-        .card-description { background: #fff; border-top: 1px solid #e2e8f0; color: #475569; font-size: 9.5px; line-height: 1.55; padding: 10px 12px; }
+        .field-label { color: #64748b; font-size: 9.5px; font-weight: bold; letter-spacing: .35px; text-transform: uppercase; }
+        .field-value { color: #0f172a; font-size: 13.5px; font-weight: bold; line-height: 1.35; margin-top: 3px; }
+        .detail-page .card-summary .small { font-size: 10px; line-height: 1.4; margin-top: 2px; }
+        .card-description { background: #fff; border-top: 1px solid #e2e8f0; color: #475569; font-size: 11px; line-height: 1.5; padding: 8px 10px; }
         .card-description strong { color: #0f172a; }
-        .timeline-cell { background: #f4f7fb; border-top: 1px solid #dbe3ee; color: #334155; padding: 11px 12px; }
-        .timeline-title { color: #1646a3; font-size: 8.5px; font-weight: bold; letter-spacing: .4px; text-transform: uppercase; }
-        .timeline-event { border-left: 3px solid #93c5fd; display: block; font-size: 10px; margin: 8px 0 3px; padding: 3px 0 3px 9px; width: 100%; }
+        .timeline-cell { background: #f4f7fb; border-top: 1px solid #dbe3ee; color: #334155; padding: 8px 10px; }
+        .timeline-title { color: #1646a3; font-size: 9.5px; font-weight: bold; letter-spacing: .4px; text-transform: uppercase; }
+        .timeline-event { border-left: 3px solid #93c5fd; display: block; font-size: 11px; margin: 6px 0 2px; padding: 2px 0 2px 8px; width: 100%; }
         .timeline-event strong { color: #0f172a; }
-        .timeline-note { color: #64748b; font-size: 9px; line-height: 1.45; margin-top: 3px; }
-        .tag { background: #e8eef6; border-radius: 8px; display: inline-block; font-size: 8.5px; margin-top: 4px; padding: 2px 7px; }
+        .timeline-note { color: #64748b; font-size: 10px; line-height: 1.4; margin-top: 2px; }
+        .tag { background: #e8eef6; border-radius: 8px; display: inline-block; font-size: 9.5px; margin-top: 4px; padding: 2px 7px; }
         .empty { color: #64748b; padding: 24px !important; text-align: center; }
         .ethics { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 4px; color: #166534; font-size: 6.8px; margin-top: 9px; padding: 6px 8px; }
         footer { bottom: -9mm; color: #64748b; font-size: 7.5px; left: 0; position: fixed; right: 0; text-align: center; }
@@ -127,6 +127,8 @@
                 <td><div class="label">Contingencias</div><div class="value">{{ number_format($summary['total'], 0, ',', '.') }}</div></td>
                 <td><div class="label">Activas</div><div class="value">{{ number_format($summary['active'], 0, ',', '.') }}</div></td>
                 <td><div class="label">Afectados acumulados</div><div class="value">{{ number_format($summary['affected'], 0, ',', '.') }}</div></td>
+            </tr>
+            <tr>
                 <td><div class="label">Críticos</div><div class="value">{{ number_format($summary['critical'], 0, ',', '.') }}</div></td>
                 <td><div class="label">Electrodependientes</div><div class="value">{{ number_format($summary['electrodependent'], 0, ',', '.') }}</div></td>
                 <td><div class="label">Promedio por suministro</div><div class="value">{{ $summary['averageMinutes'] === null ? 'S/R' : number_format($summary['averageMinutes'], 0, ',', '.').' min' }}</div></td>
@@ -165,6 +167,8 @@
                     <div class="insight-value">{{ $includesAnalytics ? ($analytics['peak']['label'] ?? 'Sin datos') : number_format($analytics['historyCount'], 0, ',', '.') }}</div>
                     <div class="muted small">{{ $includesAnalytics ? number_format($analytics['peak']['affected'] ?? 0, 0, ',', '.').' afectados reportados' : 'eventos de trazabilidad' }}</div>
                 </td>
+            </tr>
+            <tr>
                 <td>
                     <div class="insight-label">Promedio de hitos</div>
                     <div class="insight-value">{{ number_format($analytics['averageHistoryEvents'], 1, ',', '.') }}</div>
@@ -172,32 +176,13 @@
                 </td>
                 <td>
                     <div class="insight-label">{{ $includesAnalytics ? 'Reposición registrada' : 'Páginas de detalle estimadas' }}</div>
-                    <div class="insight-value">{{ $includesAnalytics ? $analytics['restorationRate'].'%' : max(1, (int) ceil($summary['total'] / 4)) }}</div>
-                    <div class="muted small">{{ $includesAnalytics ? 'Sobre afectaciones del período' : 'cuatro fichas por página' }}</div>
+                    <div class="insight-value">{{ $includesAnalytics ? $analytics['restorationRate'].'%' : max(1, (int) ceil($summary['total'] / 2)) }}</div>
+                    <div class="muted small">{{ $includesAnalytics ? 'Sobre afectaciones del período' : 'hasta dos fichas por página' }}</div>
                 </td>
             </tr>
         </table>
 
-        @if ($includesAnalytics)
-            <table class="visual-grid avoid-break">
-                <tr>
-                    <td>
-                        <div class="chart-card">
-                            <h3 style="margin-bottom: 1px">Evolución de clientes afectados y repuestos</h3>
-                            <p class="muted small" style="margin-bottom: 3px">Hasta 12 fechas con actividad; comparación por fecha de inicio.</p>
-                            <img src="{{ $analytics['trendChart'] }}" alt="Evolución temporal">
-                        </div>
-                    </td>
-                    <td>
-                        <div class="map-card">
-                            <h3 style="margin-bottom: 1px">Mapa de contingencias seleccionadas</h3>
-                            <p class="muted small" style="margin-bottom: 3px">Distribución esquemática de los eventos seleccionados.</p>
-                            <img src="{{ $mapSnapshot }}" alt="Mapa de contingencias">
-                        </div>
-                    </td>
-                </tr>
-            </table>
-        @else
+        @if (! $includesAnalytics)
             <div class="map-card avoid-break">
                 <h3 style="margin-bottom: 1px">Mapa de contingencias seleccionadas</h3>
                 <p class="muted small" style="margin-bottom: 3px">Distribución esquemática asociada a las fichas incluidas.</p>
@@ -333,14 +318,15 @@
     @endif
 
     @if ($includesDetail)
-    @forelse ($rows as $rowIndex => $row)
+    @forelse ($rows->chunk(2) as $chunkIndex => $rowChunk)
         <section class="page-break detail-page">
             <div class="section-head">
-                <div class="section-kicker">Detalle operacional · Ficha {{ $rowIndex + 1 }} de {{ $rows->count() }}</div>
-                <h2>{{ $rowIndex === 0 ? 'Detalle de contingencias' : 'Detalle de contingencias (continuación)' }}</h2>
+                <div class="section-kicker">Detalle operacional · Página {{ $chunkIndex + 1 }} de {{ $rows->chunk(2)->count() }}</div>
+                <h2>{{ $chunkIndex === 0 ? 'Detalle de contingencias' : 'Detalle de contingencias (continuación)' }}</h2>
                 <p class="muted">Identificación, impacto y evolución de las contingencias seleccionadas.</p>
             </div>
 
+            @foreach ($rowChunk as $row)
             <div class="contingency-card">
                 <table class="card-summary">
                     <tr>
@@ -367,6 +353,7 @@
                     @endforelse
                 </div>
             </div>
+            @endforeach
         </section>
     @empty
         <section class="page-break">
