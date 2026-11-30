@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -103,5 +104,18 @@ class AuthenticationTest extends TestCase
         $this->actingAs($user)
             ->post('http://localhost/logout')
             ->assertRedirect('https://parra.chillan.ubiobio.cl/sigcel/login');
+    }
+
+    public function test_inertia_page_url_keeps_the_public_subdirectory(): void
+    {
+        config()->set('app.url', 'https://parra.chillan.ubiobio.cl/sigcel');
+        URL::forceRootUrl('https://parra.chillan.ubiobio.cl/sigcel');
+        URL::forceScheme('https');
+
+        $this->get('http://localhost/login')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Auth/Login')
+                ->url('/sigcel/login'));
     }
 }

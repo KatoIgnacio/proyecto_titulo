@@ -176,8 +176,8 @@
                 </td>
                 <td>
                     <div class="insight-label">{{ $includesAnalytics ? 'Reposición registrada' : 'Páginas de detalle estimadas' }}</div>
-                    <div class="insight-value">{{ $includesAnalytics ? $analytics['restorationRate'].'%' : max(1, (int) ceil($summary['total'] / 2)) }}</div>
-                    <div class="muted small">{{ $includesAnalytics ? 'Sobre afectaciones del período' : 'hasta dos fichas por página' }}</div>
+                    <div class="insight-value">{{ $includesAnalytics ? $analytics['restorationRate'].'%' : max(1, (int) ceil($summary['total'] / 3)) }}</div>
+                    <div class="muted small">{{ $includesAnalytics ? 'Sobre afectaciones del período' : 'hasta tres fichas por página' }}</div>
                 </td>
             </tr>
         </table>
@@ -318,10 +318,11 @@
     @endif
 
     @if ($includesDetail)
-    @forelse ($rows->chunk(2) as $chunkIndex => $rowChunk)
+    @php($detailChunks = $rows->chunk(3))
+    @forelse ($detailChunks as $chunkIndex => $rowChunk)
         <section class="page-break detail-page">
             <div class="section-head">
-                <div class="section-kicker">Detalle operacional · Página {{ $chunkIndex + 1 }} de {{ $rows->chunk(2)->count() }}</div>
+                <div class="section-kicker">Detalle operacional · Página {{ $chunkIndex + 1 }} de {{ $detailChunks->count() }}</div>
                 <h2>{{ $chunkIndex === 0 ? 'Detalle de contingencias' : 'Detalle de contingencias (continuación)' }}</h2>
                 <p class="muted">Identificación, impacto y evolución de las contingencias seleccionadas.</p>
             </div>

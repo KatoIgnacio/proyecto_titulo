@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -20,6 +22,31 @@ class HandleInertiaRequests extends Middleware
     public function version(Request $request): ?string
     {
         return parent::version($request);
+    }
+
+    /**
+     * Preserve the public subdirectory when the reverse proxy removes it
+     * before forwarding the request to Laravel.
+     */
+    public function urlResolver(): Closure
+    {
+        return static function (Request $request): string {
+            $requestUri = Str::start($request->getRequestUri(), '/');
+            $applicationPath = parse_url((string) config('app.url'), PHP_URL_PATH);
+            $publicPath = '/'.trim(is_string($applicationPath) ? $applicationPath : '', '/');
+
+            if ($publicPath === '/') {
+                return $requestUri;
+            }
+
+            if ($requestUri === $publicPath
+                || Str::startsWith($requestUri, $publicPath.'/')
+                || Str::startsWith($requestUri, $publicPath.'?')) {
+                return $requestUri;
+            }
+
+            return $publicPath.($requestUri === '/' ? '/' : $requestUri);
+        };
     }
 
     /**
