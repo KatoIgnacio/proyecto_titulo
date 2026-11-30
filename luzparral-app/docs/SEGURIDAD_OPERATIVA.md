@@ -204,3 +204,39 @@ git ls-files | Select-String -Pattern '(^|/)(\.env$|.*\.pem$|.*\.pfx$|.*\.p12$|.
 
 Una coincidencia debe revisarse antes de exportar. Las plantillas `.env` sin
 valores privados son las únicas excepciones previstas.
+
+## Verificación defensiva del 30 de noviembre de 2026
+
+La revisión combinó lectura de código y configuración, pruebas automatizadas
+locales, auditorías de dependencias y una consulta HEAD al acceso de producción.
+
+| Área | Evidencia | Resultado |
+| --- | --- | --- |
+| Autenticación y sesión | Suite PHPUnit y regresiones con middleware CSRF activo | El cierre con sesión caducada vuelve al acceso bajo `/sigcel`. La sesión vigente se mantiene cuando Laravel rechaza el token. |
+| Autorización y datos | Pruebas de roles, mapa, evidencias, importaciones y validación de filtros | La suite local completó 192 pruebas y 2151 aserciones. |
+| Manejo de fallos | Simulación local de indisponibilidad de base de datos | La aplicación devolvió un 503 sin divulgar los detalles de conexión. |
+| Transporte y navegador | HEAD a `/sigcel/login` en producción | HTTP 200. Se observaron CSP, protección contra enmarcado y cookie de sesión con `Secure`, `HttpOnly` y `SameSite=Lax`. HSTS no apareció en la respuesta observada. |
+| Dependencias | `composer audit --locked`, `npm audit --omit=dev` y `npm audit` | Sin avisos reportados por Composer ni por el subconjunto npm de producción. La auditoría npm completa registró siete avisos en el árbol de desarrollo: dos críticos, tres altos y dos moderados. |
+| Compilación | `npm run build` | Compilación de producción exitosa. |
+
+Pendientes para la entrega técnica: coordinar HSTS con el administrador del
+proxy institucional, actualizar las dependencias npm de desarrollo y repetir la
+auditoría y la compilación. El chequeo HTTP se limita a una respuesta pública
+del acceso. La resistencia a saturación y la recuperación bajo carga quedan
+fuera de la evidencia recogida. La cobertura de ASVS es parcial.
+
+### Referencias para el informe
+
+- OWASP Foundation. (2025). *Application Security Verification Standard*
+  (versión 5.0.0). https://asvs.owasp.org/
+- OWASP Foundation. *Web Security Testing Guide* (versión 4.2).
+  https://wstg.owasp.org/stable/3-The_OWASP_Testing_Framework/0-The_Web_Security_Testing_Framework/
+- OWASP Foundation. *HTTP Strict Transport Security Cheat Sheet*.
+  https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Strict_Transport_Security_Cheat_Sheet.html
+- National Institute of Standards and Technology. (2022). *Secure Software
+  Development Framework (SSDF) Version 1.1*. NIST SP 800-218.
+  https://doi.org/10.6028/NIST.SP.800-218
+- Zimmermann, M., Staicu, C.-A., Tenny, C., y Pradel, M. (2019).
+  *Small World with High Risks: A Study of Security Threats in the npm Ecosystem*.
+  28th USENIX Security Symposium.
+  https://www.usenix.org/conference/usenixsecurity19/presentation/zimmerman

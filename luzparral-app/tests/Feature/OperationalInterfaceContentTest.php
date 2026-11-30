@@ -185,10 +185,10 @@ class OperationalInterfaceContentTest extends TestCase
         $this->assertStringContainsString('Todos los campos son obligatorios.', $registration);
         $this->assertStringContainsString('apóstrofos', $registration);
         $this->assertStringContainsString('auth.permissions.viewMap &&', $detail);
-        $this->assertStringContainsString('La búsqueda utiliza coincidencias parciales', $dashboard);
+        $this->assertStringNotContainsString('La búsqueda utiliza coincidencias parciales', $dashboard);
         $this->assertStringContainsString('Hasta 12 fechas con actividad', $dashboard);
         $this->assertStringContainsString('Clientes', $dashboard);
-        $this->assertStringContainsString('Seleccione un encabezado para ordenar', $dashboard);
+        $this->assertStringNotContainsString('Seleccione un encabezado para ordenar', $dashboard);
         $this->assertStringContainsString('aria-label={`Ordenar por ${label}`}', $dashboard);
         $this->assertStringContainsString('Clientes afectados activos', $dashboard);
         $this->assertStringContainsString('por suministro con duración registrada', $dashboard);
@@ -215,15 +215,6 @@ class OperationalInterfaceContentTest extends TestCase
         $this->assertStringContainsString('new ResizeObserver(refreshSize)', $map);
         $this->assertStringContainsString('map.invalidateSize({ animate: false })', $map);
         $this->assertStringContainsString('h-[460px] w-full sm:h-[560px] xl:h-[620px]', $map);
-    }
-
-    public function test_expired_csrf_session_has_a_safe_login_recovery(): void
-    {
-        $bootstrap = (string) file_get_contents(base_path('bootstrap/app.php'));
-
-        $this->assertStringContainsString('TokenMismatchException', $bootstrap);
-        $this->assertStringContainsString("return redirect()->route('login')->with(", $bootstrap);
-        $this->assertStringContainsString('Tu sesión expiró. Ingresa nuevamente para continuar.', $bootstrap);
     }
 
     public function test_commune_and_status_distributions_use_separate_complementary_pie_charts(): void

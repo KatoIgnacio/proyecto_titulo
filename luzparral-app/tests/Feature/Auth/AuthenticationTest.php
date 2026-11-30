@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
@@ -16,6 +17,38 @@ class AuthenticationTest extends TestCase
     public function test_login_screen_can_be_rendered(): void
     {
         $this->get('/login')->assertOk();
+    }
+
+    public function test_logout_after_session_expiration_returns_to_login(): void
+    {
+        $this->enforceCsrfInTest();
+        URL::forceRootUrl('https://parra.chillan.ubiobio.cl/sigcel');
+        URL::forceScheme('https');
+
+        $this->post('http://localhost/logout')
+            ->assertRedirect('https://parra.chillan.ubiobio.cl/sigcel/login')
+            ->assertSessionHas('status', 'Tu sesión expiró. Ingresa nuevamente para continuar.');
+    }
+
+    public function test_csrf_mismatch_does_not_log_out_an_authenticated_user(): void
+    {
+        $this->enforceCsrfInTest();
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post('/logout')->assertStatus(419);
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    private function enforceCsrfInTest(): void
+    {
+        $this->app->bind(ValidateCsrfToken::class, fn ($app) => new class($app, $app['encrypter']) extends ValidateCsrfToken
+        {
+            protected function runningUnitTests(): bool
+            {
+                return false;
+            }
+        });
     }
 
     public function test_active_users_can_authenticate(): void

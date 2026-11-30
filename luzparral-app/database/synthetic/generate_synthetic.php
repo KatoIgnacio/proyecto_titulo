@@ -158,7 +158,6 @@ try {
         'PARRAL' => ['code' => 'COM-01', 'lat' => -36.1430, 'lon' => -71.8260, 'weight' => 38],
         'RETIRO' => ['code' => 'COM-02', 'lat' => -36.0510, 'lon' => -71.7650, 'weight' => 22],
         'LONGAVI' => ['code' => 'COM-03', 'lat' => -35.9650, 'lon' => -71.6840, 'weight' => 20],
-        'NIQUEN' => ['code' => 'COM-04', 'lat' => -36.2860, 'lon' => -71.9000, 'weight' => 12],
         'SAN CARLOS' => ['code' => 'COM-05', 'lat' => -36.4240, 'lon' => -71.9580, 'weight' => 8],
     ];
     $insertCommune = $pdo->prepare('INSERT INTO communes (code, name, center_lat, center_lon, active) VALUES (?, ?, ?, ?, 1)');

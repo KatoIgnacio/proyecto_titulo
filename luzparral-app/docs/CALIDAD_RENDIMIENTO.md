@@ -104,3 +104,24 @@ composer validate --strict
 
 El JSON detallado queda en
 `storage/app/quality/segment-13-performance.json` y no se versiona.
+
+## QA de navegador del 30 de noviembre de 2026
+
+Playwright con Chromium comprobó el candidato local en una instancia Laravel
+con SQLite desechable, cuentas de demostración y el ZIP Power On corregido.
+Los recorridos autenticados usaron exclusivamente datos sintéticos.
+
+| Recorrido | Resultado observado |
+| --- | --- |
+| Acceso | Un visitante fue enviado a login. Una contraseña incorrecta mostró el mensaje esperado. Administración inició y cerró sesión. |
+| Permisos | Supervisión pudo acceder a mapa, importaciones e informes. Operación pudo acceder al mapa. Consulta pudo acceder a informes. Las rutas que cada rol tenía restringidas devolvieron 403. |
+| Importación | Captura Power On validada e importada por la interfaz. 213 aceptadas y 0 rechazadas. |
+| Dashboard | Historial completo de 213 registros, páginas 1–10 y 11–20. Filtro por Asignada con 107 resultados. Gráfico ajustado al ancho en escritorio y con desplazamiento horizontal a 390 px. Icono de electrodependientes visible en pantalla estrecha. |
+| Mapa local | Endpoint del área visible con HTTP 200 y marcadores visibles. Una navegación registró dos consultas del área visible y el primer mosaico apareció aproximadamente 303 ms después de que el contenedor era visible. |
+| Informes | Descargas CSV y PDF completadas. Se comprobó que el CSV tuviera contenido y que el PDF comenzara con su firma de formato. |
+| Acceso HTTPS en Parra | El login público devolvió HTTP 200. Los 28 recursos de compilación observados usaron el prefijo `/sigcel/build/assets/`, sin errores HTTP ni de JavaScript durante esa comprobación. |
+
+La medición de mosaicos corresponde a una sola navegación local. Quedan
+pendientes los recorridos autenticados del candidato en staging y HTTPS, la
+comparación de rendimiento del mapa bajo condiciones repetibles y la revisión
+visual de la impresión PDF. Estas comprobaciones son QA técnico.

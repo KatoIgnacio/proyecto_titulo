@@ -47,12 +47,12 @@ $headers = [
     ],
 ];
 
+// Synthetic UTM 19S anchors checked against the IDE MOP commune polygons.
 $communes = [
     ['PARRAL', 245807.0, 5996914.0],
-    ['LONGAVI', 251900.0, 6009800.0],
+    ['LONGAVI', 272935.0, 6003768.0],
     ['RETIRO', 235700.0, 6015600.0],
-    ['SAN CARLOS', 250800.0, 5949200.0],
-    ['NIQUEN', 255900.0, 5929400.0],
+    ['SAN CARLOS', 235071.0, 5963522.0],
 ];
 $feeders = ['AL-01', 'AL-02', 'AL-03', 'AL-04', 'AL-05', 'AL-06', 'AL-07', 'AL-08', 'AL-09', 'AL-10'];
 $statuses = ['Nuevo', 'Asignado', 'En atención', 'Suspendido'];
@@ -68,8 +68,11 @@ $electrodependents = [];
 $critical = [];
 
 for ($index = 1; $index <= $count; $index++) {
-    [$commune, $baseX, $baseY] = $communes[($index - 1) % count($communes)];
-    $orderId = sprintf($throughAugust ? 'SYN-PO-AUG26-%04d' : 'SYN-QA2-%04d', $index);
+    $communeIndex = ($index - 1) % count($communes);
+    [$commune, $baseX, $baseY] = $communes[$communeIndex];
+    $statusIndex = (intdiv($index - 1, count($communes)) + $communeIndex) % count($statuses);
+    $status = $statuses[$statusIndex];
+    $orderId = sprintf($throughAugust ? 'SYN-PO-AUG26-V2-%04d' : 'SYN-QA2-%04d', $index);
     $x = $baseX + (($index * 137) % 2400) - 1200;
     $y = $baseY + (($index * 211) % 2400) - 1200;
     $dayOffset = $throughAugust ? intdiv(($index - 1) * $days, max(1, $count - 1)) : ($index * 29) % 335;
@@ -86,7 +89,7 @@ for ($index = 1; $index <= $count; $index++) {
         'PRIORITY' => $priority,
         'LOCATION' => $commune,
         'POWER_STATUS' => 'INTERRUMPIDO',
-        'STATUS' => $statuses[($index - 1) % count($statuses)],
+        'STATUS' => $status,
         'ETR' => $etr->format('Y-m-d H:i:s'),
         'ALIMENTADOR' => $feeders[($index - 1) % count($feeders)],
         'CUSTOMERS' => (string) $affected,
@@ -115,7 +118,7 @@ for ($index = 1; $index <= $count; $index++) {
             'X' => number_format($x + $customerIndex, 3, '.', ''),
             'Y' => number_format($y + $customerIndex, 3, '.', ''),
             'ORDER_ID' => $orderId,
-            'STATUS' => $statuses[($index - 1) % count($statuses)],
+            'STATUS' => $status,
             'ETR' => $etr->format('Y-m-d H:i:s'),
             'TIPO_ORDEN' => 'RED',
             'CREATION_TIME' => $startedAt->format('Y-m-d H:i:s'),
