@@ -52,6 +52,26 @@ La validación automatizada que retorna un código de error ante inconsistencias
 php artisan luzparral:validate-synthetic --require-runtime
 ```
 
+## Paquete Power On sintético para QA
+
+Para probar la importación controlada sin usar archivos institucionales, se
+puede generar un ZIP compatible con `Captura Power On`. Por defecto contiene
+300 contingencias y no incluye nombres, direcciones ni teléfonos reales:
+
+```powershell
+php database/synthetic/generate_poweron_package.php
+```
+
+El ZIP, su suma SHA-256 y sus metadatos quedan en `artifacts`. La cantidad se
+puede ajustar entre 1 y 1.000 con `--count`, por ejemplo:
+
+```powershell
+php database/synthetic/generate_poweron_package.php --count=500
+```
+
+Cada ejecución es determinística. Los identificadores comienzan con `SYN-QA2`
+y el paquete contiene exactamente los cuatro archivos exigidos por el adaptador.
+
 El ciclo completo de inicialización, adopción, respaldo y restauración está en
 [`docs/CICLO_BASE_DATOS.md`](../../docs/CICLO_BASE_DATOS.md).
 
