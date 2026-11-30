@@ -148,11 +148,6 @@
                 La proporción de afectaciones asociadas a contingencias con reposición registrada alcanza un
                 <strong>{{ $analytics['restorationRate'] }}%</strong>.
             </div>
-        @else
-            <div class="executive">
-                <strong>Propósito del informe.</strong>
-                Este documento presenta el desarrollo cronológico de las contingencias incluidas por los filtros aplicados. Cada ficha integra su identificación operativa, impacto, causa, duración y todos los cambios de estado registrados.
-            </div>
         @endif
 
         <table class="insights">
@@ -185,11 +180,7 @@
         @if (! $includesAnalytics)
             <div class="map-card avoid-break">
                 <h3 style="margin-bottom: 1px">Mapa de contingencias seleccionadas</h3>
-                <p class="muted small" style="margin-bottom: 3px">Distribución esquemática asociada a las fichas incluidas.</p>
                 <img src="{{ $mapSnapshot }}" alt="Mapa de contingencias">
-            </div>
-            <div class="analysis-note">
-                <strong>Criterio de lectura:</strong> las fichas se presentan desde la contingencia más reciente a la más antigua. Dentro de cada ficha, los hitos se ordenan cronológicamente.
             </div>
         @endif
     </section>
@@ -240,7 +231,6 @@
         <div class="section-head">
             <div class="section-kicker">Análisis territorial y operacional</div>
             <h2>Comunas más afectadas y distribución de eventos</h2>
-            <p class="muted">Priorización territorial según afectaciones acumuladas dentro de la selección.</p>
         </div>
 
         @php
@@ -324,7 +314,6 @@
             <div class="section-head">
                 <div class="section-kicker">Detalle operacional · Página {{ $chunkIndex + 1 }} de {{ $detailChunks->count() }}</div>
                 <h2>{{ $chunkIndex === 0 ? 'Detalle de contingencias' : 'Detalle de contingencias (continuación)' }}</h2>
-                <p class="muted">Identificación, impacto y evolución de las contingencias seleccionadas.</p>
             </div>
 
             @foreach ($rowChunk as $row)

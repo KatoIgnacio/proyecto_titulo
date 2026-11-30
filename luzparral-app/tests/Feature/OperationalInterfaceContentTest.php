@@ -62,6 +62,22 @@ class OperationalInterfaceContentTest extends TestCase
         $this->assertStringNotContainsString('Los valores presentados son sintéticos y agregados.', $pdf);
     }
 
+    public function test_reports_do_not_repeat_explanatory_subtitles(): void
+    {
+        $pdf = (string) file_get_contents(base_path('resources/views/reports/contingencies-pdf.blade.php'));
+
+        foreach ([
+            'Propósito del informe.',
+            'Distribución esquemática asociada a las fichas incluidas.',
+            'Priorización territorial según afectaciones acumuladas dentro de la selección.',
+            'Identificación, impacto y evolución de las contingencias seleccionadas.',
+        ] as $message) {
+            $this->assertStringNotContainsString($message, $pdf);
+        }
+
+        $this->assertStringContainsString('“Afectados” agrupa clientes asociados', $pdf);
+    }
+
     public function test_import_results_explain_partial_rejections_without_redundant_demo_copy(): void
     {
         $imports = (string) file_get_contents(base_path('resources/js/Pages/Imports/Index.tsx'));
