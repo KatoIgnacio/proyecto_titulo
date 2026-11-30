@@ -55,7 +55,29 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
         $response->assertSessionHasErrors([
-            'email' => 'Las credenciales ingresadas no son correctas.',
+            'email' => 'Credenciales incorrectas.',
+        ]);
+    }
+
+    public function test_password_from_another_account_cannot_authenticate_the_user(): void
+    {
+        $firstUser = User::factory()->create([
+            'email' => 'primera@sigcel.test',
+            'password' => 'ClavePrimera2026!',
+        ]);
+        User::factory()->create([
+            'email' => 'segunda@sigcel.test',
+            'password' => 'ClaveSegunda2026!',
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => $firstUser->email,
+            'password' => 'ClaveSegunda2026!',
+        ]);
+
+        $this->assertGuest();
+        $response->assertSessionHasErrors([
+            'email' => 'Credenciales incorrectas.',
         ]);
     }
 
