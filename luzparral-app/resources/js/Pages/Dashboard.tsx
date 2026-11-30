@@ -1,7 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import PeriodFields, { defaultCustomPeriod, type PeriodFilterValue } from '@/Components/PeriodFields';
 import { Head, Link, router } from '@inertiajs/react';
-import { FormEvent, ReactNode, useEffect, useMemo, useState } from 'react';
+import { FormEvent, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 type Filters = {
     range: string;
@@ -45,8 +45,6 @@ type Metrics = {
 type TrendPoint = {
     date: string;
     incidents: number;
-    affected: number;
-    restored: number;
 };
 
 type CommuneDistribution = {
@@ -161,12 +159,10 @@ function MetricCard({
     return (
         <article className={`relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm ${accent}`}>
             <div className="flex items-start justify-between gap-3">
-                <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-500">{label}</p>
-                    <p className="mt-2 text-3xl font-black tracking-tight text-slate-900">{value}</p>
-                </div>
-                <div className="rounded-lg bg-slate-50 p-2 text-slate-500">{icon}</div>
+                <p className="min-w-0 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-500 [overflow-wrap:anywhere]">{label}</p>
+                <div className="shrink-0 rounded-lg bg-slate-50 p-2 text-slate-500">{icon}</div>
             </div>
+            <p className="mt-2 text-3xl font-black tracking-tight text-slate-900">{value}</p>
             <p className="mt-3 text-xs text-slate-500">{note}</p>
         </article>
     );
@@ -190,7 +186,22 @@ function MiniIcon({ path }: { path: ReactNode }) {
 }
 
 function TrendChart({ points }: { points: TrendPoint[] }) {
-    if (points.length === 0) {
+    const svgRef = useRef<SVGSVGElement>(null);
+    const [width, setWidth] = useState(640);
+    const hasPoints = points.length > 0;
+
+    useEffect(() => {
+        const svg = svgRef.current;
+        if (!hasPoints || !svg) return;
+
+        const updateWidth = () => setWidth(Math.max(640, svg.clientWidth));
+        updateWidth();
+        const observer = new ResizeObserver(updateWidth);
+        observer.observe(svg);
+        return () => observer.disconnect();
+    }, [hasPoints]);
+
+    if (!hasPoints) {
         return (
             <div className="flex h-64 items-center justify-center rounded-lg bg-slate-50 text-sm text-slate-500">
                 No hay datos para el período seleccionado.
@@ -198,63 +209,57 @@ function TrendChart({ points }: { points: TrendPoint[] }) {
         );
     }
 
-    const width = 760;
-    const height = 260;
+    const height = 280;
     const paddingX = 60;
-    const paddingTop = 20;
+    const paddingTop = 24;
     const paddingBottom = 40;
     const plotHeight = height - paddingTop - paddingBottom;
-    const maxValue = Math.max(1, ...points.flatMap((point) => [point.affected, point.restored]));
-    const stepX = points.length === 1 ? 0 : (width - paddingX * 2) / (points.length - 1);
+    const highestCount = Math.max(1, ...points.map((point) => point.incidents));
+    const tickStep = Math.ceil(highestCount / 4);
+    const tickCount = Math.ceil(highestCount / tickStep);
+    const maxValue = tickCount * tickStep;
+    const stepX = (width - paddingX * 2) / points.length;
     const toY = (value: number) => paddingTop + plotHeight - (value / maxValue) * plotHeight;
-    const toPolyline = (key: 'affected' | 'restored') =>
-        points.map((point, index) => `${paddingX + index * stepX},${toY(point[key])}`).join(' ');
+    const barWidth = Math.min(56, stepX * 0.65);
 
     return (
         <div className="overflow-x-auto overflow-y-hidden">
-            <div className="mb-3 flex justify-end gap-5 text-xs text-slate-500">
-                <span className="flex items-center gap-2"><i className="h-0.5 w-5 bg-rose-500" />Afectados</span>
-                <span className="flex items-center gap-2"><i className="h-0.5 w-5 bg-emerald-500" />Repuestos</span>
-            </div>
             <svg
-                aria-label="Evolución de clientes afectados y repuestos"
-                className="h-[220px] w-full min-w-[600px] sm:h-[260px]"
+                ref={svgRef}
+                aria-label="Cantidad de contingencias por fecha de inicio"
+                className="block h-[280px] w-full min-w-[640px]"
                 role="img"
                 viewBox={`0 0 ${width} ${height}`}
             >
                 <text
                     fill="#64748b"
-                    fontSize="10"
+                    fontSize="12"
                     textAnchor="middle"
                     transform={`rotate(-90 14 ${paddingTop + plotHeight / 2})`}
                     x="14"
                     y={paddingTop + plotHeight / 2}
                 >
-                    Clientes
+                    Contingencias
                 </text>
-                {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
-                    const y = paddingTop + plotHeight - ratio * plotHeight;
+                {Array.from({ length: tickCount + 1 }, (_, index) => index * tickStep).map((value) => {
+                    const y = toY(value);
                     return (
-                        <g key={ratio}>
+                        <g key={value}>
                             <line x1={paddingX} x2={width - paddingX} y1={y} y2={y} stroke="#e2e8f0" strokeDasharray="4 6" />
-                            <text x={paddingX - 10} y={y + 4} fill="#94a3b8" fontSize="10" textAnchor="end">{formatNumber(Math.round(maxValue * ratio))}</text>
+                            <text x={paddingX - 10} y={y + 4} fill="#64748b" fontSize="12" textAnchor="end">{formatNumber(value)}</text>
                         </g>
                     );
                 })}
-                <polyline fill="none" points={toPolyline('affected')} stroke="#f43f5e" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" />
-                <polyline fill="none" points={toPolyline('restored')} stroke="#10b981" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" />
                 {points.map((point, index) => {
-                    const x = paddingX + index * stepX;
-                    const showLabel = points.length <= 7 || index === 0 || index === points.length - 1 || index % 2 === 0;
+                    const x = paddingX + (index + 0.5) * stepX;
+                    const y = toY(point.incidents);
+                    const label = new Intl.DateTimeFormat('es-CL', { day: '2-digit', month: 'short' }).format(new Date(`${point.date}T12:00:00`));
                     return (
-                        <g key={`${point.date}-${index}`}>
-                            <circle cx={x} cy={toY(point.affected)} fill="white" r="4" stroke="#f43f5e" strokeWidth="2.5" />
-                            <circle cx={x} cy={toY(point.restored)} fill="white" r="4" stroke="#10b981" strokeWidth="2.5" />
-                            {showLabel && (
-                                <text x={x} y={height - 13} fill="#64748b" fontSize="10" textAnchor="middle">
-                                    {new Intl.DateTimeFormat('es-CL', { day: '2-digit', month: 'short' }).format(new Date(`${point.date}T12:00:00`))}
-                                </text>
-                            )}
+                        <g key={point.date}>
+                            <title>{`${point.date}: ${formatNumber(point.incidents)} contingencias`}</title>
+                            <rect x={x - barWidth / 2} y={y} width={barWidth} height={toY(0) - y} fill="#2563eb" rx="2" />
+                            <text x={x} y={y - 6} fill="#334155" fontSize="13" fontWeight="600" textAnchor="middle">{formatNumber(point.incidents)}</text>
+                            <text x={x} y={height - 13} fill="#64748b" fontSize="12" textAnchor="middle">{label}</text>
                         </g>
                     );
                 })}
@@ -546,10 +551,10 @@ export default function Dashboard({
                 <section>
                     <article className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                         <div className="mb-2">
-                            <h2 className="font-bold text-slate-900">Evolución reciente de clientes</h2>
+                            <h2 className="font-bold text-slate-900">Evolución de contingencias</h2>
                             <p className="mt-1 text-xs text-slate-500">Hasta 12 fechas con actividad dentro del período aplicado.</p>
                         </div>
-                        <div className="overflow-x-auto"><TrendChart points={trend} /></div>
+                        <TrendChart points={trend} />
                     </article>
                 </section>
 

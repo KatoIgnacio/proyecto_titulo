@@ -7,7 +7,7 @@ if (! class_exists(ZipArchive::class)) {
     exit(1);
 }
 
-$options = getopt('', ['count::', 'output::']);
+$options = getopt('', ['count::', 'output::', 'through-august-2026']);
 $count = filter_var($options['count'] ?? 300, FILTER_VALIDATE_INT, [
     'options' => ['min_range' => 1, 'max_range' => 1000],
 ]);
@@ -58,6 +58,10 @@ $feeders = ['AL-01', 'AL-02', 'AL-03', 'AL-04', 'AL-05', 'AL-06', 'AL-07', 'AL-0
 $statuses = ['Nuevo', 'Asignado', 'En atención', 'Suspendido'];
 $causes = ['Clima', 'Vegetación', 'Falla de equipo', 'Colisión vehicular', 'Tercero', 'Sin determinar'];
 $capture = '202611301200';
+$throughAugust = isset($options['through-august-2026']);
+$firstDay = new DateTimeImmutable('2025-01-01 06:00:00');
+$lastDay = new DateTimeImmutable('2026-08-31 06:00:00');
+$days = $firstDay->diff($lastDay)->days;
 $orders = [];
 $customers = [];
 $electrodependents = [];
@@ -65,10 +69,11 @@ $critical = [];
 
 for ($index = 1; $index <= $count; $index++) {
     [$commune, $baseX, $baseY] = $communes[($index - 1) % count($communes)];
-    $orderId = sprintf('SYN-QA2-%04d', $index);
+    $orderId = sprintf($throughAugust ? 'SYN-PO-AUG26-%04d' : 'SYN-QA2-%04d', $index);
     $x = $baseX + (($index * 137) % 2400) - 1200;
     $y = $baseY + (($index * 211) % 2400) - 1200;
-    $startedAt = (new DateTimeImmutable('2025-01-01 06:00:00'))->modify('+'.(($index * 29) % 335).' days')->modify('+'.(($index * 37) % 720).' minutes');
+    $dayOffset = $throughAugust ? intdiv(($index - 1) * $days, max(1, $count - 1)) : ($index * 29) % 335;
+    $startedAt = $firstDay->modify('+'.$dayOffset.' days')->modify('+'.(($index * 37) % 720).' minutes');
     $etr = $startedAt->modify('+'.(30 + (($index * 17) % 420)).' minutes');
     $affected = 8 + (($index * 43) % 493);
     $priority = (string) (1 + (($index * 7) % 4));

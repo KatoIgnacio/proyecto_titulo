@@ -211,7 +211,7 @@ class OperationalInterfaceContentTest extends TestCase
         $dashboard = (string) file_get_contents(base_path('resources/js/Pages/Dashboard.tsx'));
         $map = (string) file_get_contents(base_path('resources/js/Pages/Contingencies/Map.tsx'));
 
-        $this->assertStringContainsString('h-[220px] w-full min-w-[600px] sm:h-[260px]', $dashboard);
+        $this->assertStringContainsString('new ResizeObserver(updateWidth)', $dashboard);
         $this->assertStringContainsString('new ResizeObserver(refreshSize)', $map);
         $this->assertStringContainsString('map.invalidateSize({ animate: false })', $map);
         $this->assertStringContainsString('h-[460px] w-full sm:h-[560px] xl:h-[620px]', $map);
