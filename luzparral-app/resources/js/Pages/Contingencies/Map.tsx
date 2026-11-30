@@ -212,6 +212,35 @@ function FitMapToEvents({ features }: { features: MapFeature[] }) {
     return null;
 }
 
+function ResizeMapToContainer() {
+    const map = useMap();
+
+    useEffect(() => {
+        const container = map.getContainer();
+        let frame = 0;
+
+        const refreshSize = () => {
+            window.cancelAnimationFrame(frame);
+            frame = window.requestAnimationFrame(() => {
+                map.invalidateSize({ animate: false });
+            });
+        };
+
+        map.whenReady(refreshSize);
+        const observer = new ResizeObserver(refreshSize);
+        observer.observe(container);
+        window.addEventListener('resize', refreshSize);
+
+        return () => {
+            window.cancelAnimationFrame(frame);
+            observer.disconnect();
+            window.removeEventListener('resize', refreshSize);
+        };
+    }, [map]);
+
+    return null;
+}
+
 function ViewportDataLoader({
     filters,
     onData,
@@ -481,12 +510,13 @@ export default function MapPage({
                 </section>
 
                 <section className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(320px,0.8fr)]">
-                    <div className="relative min-h-[520px] overflow-hidden rounded-xl border border-slate-300 bg-slate-200 shadow-sm">
-                        <MapContainer center={initialCenter} zoom={10} className="h-[620px] w-full" scrollWheelZoom>
+                    <div className="relative min-h-[460px] overflow-hidden rounded-xl border border-slate-300 bg-slate-200 shadow-sm sm:min-h-[560px] xl:min-h-[620px]">
+                        <MapContainer center={initialCenter} zoom={10} className="h-[460px] w-full sm:h-[560px] xl:h-[620px]" scrollWheelZoom>
                             <TileLayer
                                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                                 url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                             />
+                            <ResizeMapToContainer />
                             <FitMapToEvents features={mapData.features} />
                             <ViewportDataLoader filters={filters} onData={handleMapData} onLoading={handleMapLoading} onError={handleMapError} />
                             <LayersControl position="topright">

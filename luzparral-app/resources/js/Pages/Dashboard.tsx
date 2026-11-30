@@ -211,14 +211,14 @@ function TrendChart({ points }: { points: TrendPoint[] }) {
         points.map((point, index) => `${paddingX + index * stepX},${toY(point[key])}`).join(' ');
 
     return (
-        <div className="overflow-hidden">
+        <div className="overflow-x-auto overflow-y-hidden">
             <div className="mb-3 flex justify-end gap-5 text-xs text-slate-500">
                 <span className="flex items-center gap-2"><i className="h-0.5 w-5 bg-rose-500" />Afectados</span>
                 <span className="flex items-center gap-2"><i className="h-0.5 w-5 bg-emerald-500" />Repuestos</span>
             </div>
             <svg
                 aria-label="Evolución de clientes afectados y repuestos"
-                className="h-auto w-full min-w-[600px]"
+                className="h-[220px] w-full min-w-[600px] sm:h-[260px]"
                 role="img"
                 viewBox={`0 0 ${width} ${height}`}
             >

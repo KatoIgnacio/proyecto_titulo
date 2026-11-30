@@ -206,6 +206,26 @@ class OperationalInterfaceContentTest extends TestCase
         $this->assertStringNotContainsString('Reposición estimada</div>', $reportPdf);
     }
 
+    public function test_dashboard_chart_and_map_have_responsive_size_recovery(): void
+    {
+        $dashboard = (string) file_get_contents(base_path('resources/js/Pages/Dashboard.tsx'));
+        $map = (string) file_get_contents(base_path('resources/js/Pages/Contingencies/Map.tsx'));
+
+        $this->assertStringContainsString('h-[220px] w-full min-w-[600px] sm:h-[260px]', $dashboard);
+        $this->assertStringContainsString('new ResizeObserver(refreshSize)', $map);
+        $this->assertStringContainsString('map.invalidateSize({ animate: false })', $map);
+        $this->assertStringContainsString('h-[460px] w-full sm:h-[560px] xl:h-[620px]', $map);
+    }
+
+    public function test_expired_csrf_session_has_a_safe_login_recovery(): void
+    {
+        $bootstrap = (string) file_get_contents(base_path('bootstrap/app.php'));
+
+        $this->assertStringContainsString('TokenMismatchException', $bootstrap);
+        $this->assertStringContainsString("return redirect()->route('login')->with(", $bootstrap);
+        $this->assertStringContainsString('Tu sesión expiró. Ingresa nuevamente para continuar.', $bootstrap);
+    }
+
     public function test_commune_and_status_distributions_use_separate_complementary_pie_charts(): void
     {
         $dashboard = (string) file_get_contents(base_path('resources/js/Pages/Dashboard.tsx'));
