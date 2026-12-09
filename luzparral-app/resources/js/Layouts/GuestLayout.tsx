@@ -1,4 +1,5 @@
 import ApplicationLogo from '@/Components/ApplicationLogo';
+import assetUrl from '@/assetUrl';
 import { Link } from '@inertiajs/react';
 import { PropsWithChildren } from 'react';
 
@@ -28,8 +29,15 @@ export default function Guest({ children }: PropsWithChildren) {
                 <main className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white px-6 py-6 shadow-sm sm:px-8">
                     {children}
                 </main>
-                <footer className="mt-5 text-center text-xs text-slate-500">
-                    SIGCEL · Sistema de Información Georeferenciado Centralizado Eléctrico
+                <footer className="mt-4 flex justify-center">
+                    <img
+                        src={assetUrl('images/imagotipo-luzparral-transparente.png')}
+                        alt="Luzparral"
+                        width={2170}
+                        height={725}
+                        className="h-auto w-40 object-contain"
+                        decoding="async"
+                    />
                 </footer>
             </div>
         </div>

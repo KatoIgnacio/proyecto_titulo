@@ -146,12 +146,20 @@ export default function Authenticated({
 
             <div className="flex-1 py-5">{navigation}</div>
 
-            <div className="space-y-3 border-t border-slate-800 p-4">
+            <div className="flex items-center gap-3 border-t border-slate-800 p-4">
+                <img
+                    src={assetUrl('images/isotipo-luzparral-transparente.png')}
+                    alt="Luzparral"
+                    width={1268}
+                    height={1240}
+                    className="h-9 w-9 shrink-0 object-contain"
+                    decoding="async"
+                />
                 <Link
                     href={route('logout')}
                     method="post"
                     as="button"
-                    className="w-full rounded-lg bg-slate-800 px-3 py-2.5 text-center text-xs font-semibold text-rose-300 transition hover:bg-slate-700"
+                    className="flex-1 rounded-lg bg-slate-800 px-3 py-2.5 text-center text-xs font-semibold text-rose-300 transition hover:bg-slate-700"
                 >
                     Cerrar sesión
                 </Link>
