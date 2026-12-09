@@ -147,18 +147,17 @@ const priorityLabels: Record<string, string> = {
     low: 'Baja',
 };
 
-const priorityColors: Record<string, string> = {
-    critical: '#e11d48',
-    high: '#f59e0b',
-    medium: '#2563eb',
-    low: '#64748b',
+const priorityGroups = {
+    urgent: { label: 'Crítica o alta', fill: '#b91c1c', border: '#b91c1c', badge: 'bg-red-100 text-red-800' },
+    medium: { label: 'Media', fill: '#fde047', border: '#713f12', badge: 'bg-yellow-100 text-yellow-900' },
+    low: { label: 'Baja', fill: '#2563eb', border: '#2563eb', badge: 'bg-blue-100 text-blue-800' },
 };
 
-const priorityStyles: Record<string, string> = {
-    critical: 'bg-rose-100 text-rose-700',
-    high: 'bg-amber-100 text-amber-700',
-    medium: 'bg-blue-100 text-blue-700',
-    low: 'bg-slate-100 text-slate-600',
+const groupByPriority: Partial<Record<string, keyof typeof priorityGroups>> = {
+    critical: 'urgent',
+    high: 'urgent',
+    medium: 'medium',
+    low: 'low',
 };
 
 const causeLabels: Record<string, string> = {
@@ -303,7 +302,7 @@ function ContingencyFeatures({
 
     return features.map((feature) => {
         const contingency = feature.contingency;
-        const color = priorityColors[feature.priority] ?? priorityColors.low;
+        const palette = priorityGroups[groupByPriority[feature.priority] ?? 'low'];
         const isSelected = contingency?.id === selectedId;
 
         return (
@@ -312,8 +311,8 @@ function ContingencyFeatures({
                 center={[feature.latitude, feature.longitude]}
                 radius={markerRadius(feature.event_count)}
                 pathOptions={{
-                    color: isSelected ? '#0f172a' : color,
-                    fillColor: color,
+                    color: isSelected ? '#0f172a' : palette.border,
+                    fillColor: palette.fill,
                     fillOpacity: 0.88,
                     opacity: 1,
                     weight: isSelected ? 4 : 2,
@@ -587,9 +586,9 @@ export default function MapPage({
                         <div className="absolute bottom-6 left-4 z-[500] rounded-lg bg-white/95 p-3 text-xs shadow-lg backdrop-blur">
                             <p className="mb-2 font-bold text-slate-800">Criticidad</p>
                             <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-                                {Object.entries(priorityLabels).map(([priority, label]) => (
-                                    <span key={priority} className="flex items-center gap-2 text-slate-600">
-                                        <i className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: priorityColors[priority] }} />
+                                {Object.values(priorityGroups).map(({ label, fill, border }) => (
+                                    <span key={label} className="flex items-center gap-2 text-slate-600">
+                                        <i className="h-2.5 w-2.5 rounded-full border" style={{ backgroundColor: fill, borderColor: border }} />
                                         {label}
                                     </span>
                                 ))}
@@ -659,7 +658,7 @@ export default function MapPage({
                                         </div>
                                         <div>
                                             <dt className="text-xs text-slate-500">Criticidad</dt>
-                                            <dd className="mt-1"><span className={`rounded-full px-2 py-1 text-xs font-semibold ${priorityStyles[selected.priority]}`}>{priorityLabels[selected.priority]}</span></dd>
+                                            <dd className="mt-1"><span className={`rounded-full px-2 py-1 text-xs font-semibold ${priorityGroups[groupByPriority[selected.priority] ?? 'low'].badge}`}>{priorityLabels[selected.priority]}</span></dd>
                                         </div>
                                         <div>
                                             <dt className="text-xs text-slate-500">Inicio</dt>
