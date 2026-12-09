@@ -10,6 +10,7 @@ use App\Support\ContingencyPeriod;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -25,6 +26,7 @@ class ContingencyMapController extends Controller
 
         return Inertia::render('Contingencies/Map', [
             'filters' => $filters,
+            'electricNetworkAvailable' => Storage::disk('local')->exists(ElectricNetworkController::DATA_FILE),
             'referenceDate' => $referenceDate->toIso8601String(),
             'filterOptions' => [
                 'communes' => Commune::query()

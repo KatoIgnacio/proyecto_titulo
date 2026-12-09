@@ -29,3 +29,4 @@ deploy/EXPORTAR_IMAGEN.ps1
 deploy/VALIDAR_INTEGRACION_LOCAL.ps1
 deploy/parra
 compose.integration.yaml
+storage/app/private/

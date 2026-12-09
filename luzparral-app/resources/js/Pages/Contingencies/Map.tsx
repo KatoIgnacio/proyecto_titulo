@@ -1,4 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import ElectricNetworkLayer from '@/Components/ElectricNetworkLayer';
 import PeriodFields, { defaultCustomPeriod, type PeriodFilterValue } from '@/Components/PeriodFields';
 import { Head, Link, router } from '@inertiajs/react';
 import axios from 'axios';
@@ -118,6 +119,7 @@ type MapPageProps = {
         feeders: FeederOption[];
     };
     mapData: MapData;
+    electricNetworkAvailable: boolean;
 };
 
 const statusLabels: Record<string, string> = {
@@ -355,6 +357,7 @@ export default function MapPage({
     referenceDate,
     filterOptions,
     mapData,
+    electricNetworkAvailable,
 }: MapPageProps) {
     const toForm = (source: Filters): FilterForm => ({
         range: source.range,
@@ -375,6 +378,7 @@ export default function MapPage({
     const [selectedId, setSelectedId] = useState<number | null>(initialSelection);
     const [loadingViewport, setLoadingViewport] = useState(false);
     const [mapError, setMapError] = useState<string | null>(null);
+    const [electricNetworkStatus, setElectricNetworkStatus] = useState<string | null>(null);
 
     useEffect(() => setForm(toForm(filters)), [filters]);
 
@@ -520,6 +524,7 @@ export default function MapPage({
                             <FitMapToEvents features={mapData.features} />
                             <ViewportDataLoader filters={filters} onData={handleMapData} onLoading={handleMapLoading} onError={handleMapError} />
                             <LayersControl position="topright">
+                                {electricNetworkAvailable && <ElectricNetworkLayer onStatus={setElectricNetworkStatus} />}
                                 <LayersControl.Overlay checked name="Contingencias">
                                     <LayerGroup>
                                         <ContingencyFeatures features={data.features} selectedId={selectedId} onSelect={setSelectedId} />
@@ -542,17 +547,19 @@ export default function MapPage({
                             </LayersControl>
                         </MapContainer>
 
-                        {data.features.length === 0 && !loadingViewport && (
-                            <div className="absolute inset-0 z-[500] flex items-center justify-center bg-slate-900/25 p-6">
-                                <div className="rounded-lg bg-white px-5 py-4 text-center shadow-lg">
+                        <div className="pointer-events-none absolute left-4 top-4 z-[500] max-w-56 space-y-2 text-xs">
+                            {data.features.length === 0 && !loadingViewport && (
+                                <div className="rounded-lg bg-white/95 px-3 py-2 shadow">
                                     <p className="font-semibold text-slate-900">No hay eventos para esta selección.</p>
-                                    <p className="mt-1 text-sm text-slate-500">Modifica los filtros o restablece la vista inicial.</p>
-                                    <button type="button" onClick={reset} className="mt-3 rounded-lg bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700">
+                                    <button type="button" onClick={reset} className="pointer-events-auto mt-1 font-bold text-blue-700">
                                         Restablecer vista
                                     </button>
                                 </div>
-                            </div>
-                        )}
+                            )}
+                            {electricNetworkAvailable && electricNetworkStatus && (
+                                <p role="status" className="rounded-lg bg-white/95 px-3 py-2 text-slate-800 shadow">{electricNetworkStatus}</p>
+                            )}
+                        </div>
 
                         {(loadingViewport || mapError || data.meta.features_truncated || data.meta.zones_truncated) && (
                             <div className="absolute right-4 top-4 z-[500] max-w-xs space-y-2 text-xs">

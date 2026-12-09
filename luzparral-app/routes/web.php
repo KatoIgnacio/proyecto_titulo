@@ -6,6 +6,7 @@ use App\Http\Controllers\ContingencyMapController;
 use App\Http\Controllers\ContingencyReportController;
 use App\Http\Controllers\ContingencyStatusController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ElectricNetworkController;
 use App\Http\Controllers\FieldReportAttachmentController;
 use App\Http\Controllers\FieldReportController;
 use App\Http\Controllers\OperationalSearchController;
@@ -21,6 +22,7 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
     Route::middleware('role:admin,supervisor,operator')->group(function () {
         Route::get('/contingencias/mapa', ContingencyMapController::class)->name('contingencies.map');
         Route::get('/contingencias/mapa/datos', [ContingencyMapController::class, 'data'])->name('contingencies.map.data');
+        Route::get('/contingencias/mapa/red-electrica', ElectricNetworkController::class)->name('contingencies.map.electric-network');
         Route::get('/pronostico-meteorologico', WeatherForecastController::class)->name('weather.forecast');
     });
 
