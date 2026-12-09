@@ -24,9 +24,16 @@ class ContingencyMapController extends Controller
         $filters = $this->validatedFilters($request, $referenceDate);
         $canViewSensitiveLayers = $request->user()?->role?->canViewSupplyIdentifiers() ?? false;
 
+        $networkSectors = [];
+        foreach (ElectricNetworkController::SECTORS as $id => $name) {
+            if (Storage::disk('local')->exists(ElectricNetworkController::dataFile($id))) {
+                $networkSectors[] = ['id' => $id, 'name' => $name];
+            }
+        }
+
         return Inertia::render('Contingencies/Map', [
             'filters' => $filters,
-            'electricNetworkAvailable' => Storage::disk('local')->exists(ElectricNetworkController::DATA_FILE),
+            'electricNetworkSectors' => $networkSectors,
             'referenceDate' => $referenceDate->toIso8601String(),
             'filterOptions' => [
                 'communes' => Commune::query()

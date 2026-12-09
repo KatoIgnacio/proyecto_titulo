@@ -1,19 +1,41 @@
 import axios from 'axios';
-import type { FeatureCollection, LineString } from 'geojson';
-import { canvas, latLngBounds, type LatLngBounds } from 'leaflet';
+import type { Feature, FeatureCollection, LineString, MultiLineString } from 'geojson';
+import { canvas, latLngBounds, type LatLngBounds, type Renderer } from 'leaflet';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GeoJSON, LayerGroup, LayersControl, Pane, useMap } from 'react-leaflet';
 
 type NetworkArea = {
     bounds: LatLngBounds;
-    data: FeatureCollection<LineString>;
+    data: Feature<MultiLineString>;
 };
 
 const paneName = 'electric-network';
 
-export default function ElectricNetworkLayer({ onStatus }: { onStatus: (status: string | null) => void }) {
-    const map = useMap();
+export type NetworkSector = { id: string; name: string };
+
+type SectorStatus = (sectorId: string, message: string | null) => void;
+
+export default function ElectricNetworkLayers({ sectors, onStatus }: {
+    sectors: NetworkSector[];
+    onStatus: SectorStatus;
+}) {
     const renderer = useMemo(() => canvas({ pane: paneName }), []);
+
+    return (
+        <>
+            <Pane name={paneName} style={{ zIndex: 390, pointerEvents: 'none' }} />
+            {sectors.map(({ id, name }) => (
+                <SectorOverlay key={id} id={id} name={name} renderer={renderer} onStatus={onStatus} />
+            ))}
+        </>
+    );
+}
+
+function SectorOverlay({ id, name, renderer, onStatus }: NetworkSector & {
+    renderer: Renderer;
+    onStatus: SectorStatus;
+}) {
+    const map = useMap();
     const cache = useRef<NetworkArea[]>([]);
     const [enabled, setEnabled] = useState(false);
     const [visibleArea, setVisibleArea] = useState<NetworkArea | null>(null);
@@ -25,7 +47,7 @@ export default function ElectricNetworkLayer({ onStatus }: { onStatus: (status: 
 
         const display = (area: NetworkArea) => {
             setVisibleArea(area);
-            onStatus(area.data.features.length > 0 ? null : 'No hay tramos de Paso Hondo en esta zona.');
+            onStatus(id, area.data.geometry.coordinates.length ? null : `No hay tramos de ${name} en esta zona.`);
         };
 
         const load = async () => {
@@ -43,7 +65,7 @@ export default function ElectricNetworkLayer({ onStatus }: { onStatus: (status: 
                 || bounds.getEast() - bounds.getWest() > 10
             ) {
                 setVisibleArea(null);
-                onStatus('Acerca el mapa para ver la red eléctrica.');
+                onStatus(id, `Acerca el mapa para ver ${name}.`);
                 return;
             }
 
@@ -57,11 +79,12 @@ export default function ElectricNetworkLayer({ onStatus }: { onStatus: (status: 
 
             const request = new AbortController();
             pending = request;
-            onStatus('Cargando red eléctrica…');
+            onStatus(id, `Cargando ${name}…`);
 
             try {
                 const response = await axios.get<FeatureCollection<LineString>>(route('contingencies.map.electric-network'), {
                     params: {
+                        sector: id,
                         north: bounds.getNorth(),
                         south: bounds.getSouth(),
                         east: bounds.getEast(),
@@ -76,13 +99,23 @@ export default function ElectricNetworkLayer({ onStatus }: { onStatus: (status: 
                     throw new Error('Respuesta cartográfica inválida.');
                 }
 
-                const area = { bounds, data: response.data };
+                const area: NetworkArea = {
+                    bounds,
+                    data: {
+                        type: 'Feature',
+                        properties: null,
+                        geometry: {
+                            type: 'MultiLineString',
+                            coordinates: response.data.features.map((feature) => feature.geometry.coordinates),
+                        },
+                    },
+                };
                 cache.current = [area, ...cache.current.slice(0, 3)];
                 display(area);
             } catch {
                 if (request.signal.aborted) return;
                 setVisibleArea(null);
-                onStatus('No se pudo cargar la red eléctrica. Mueve el mapa o vuelve a activar la capa.');
+                onStatus(id, `No se pudo cargar ${name}. Mueve el mapa o vuelve a activar la capa.`);
             }
         };
 
@@ -92,9 +125,9 @@ export default function ElectricNetworkLayer({ onStatus }: { onStatus: (status: 
         return () => {
             map.off('moveend', load);
             pending?.abort();
-            onStatus(null);
+            onStatus(id, null);
         };
-    }, [enabled, map, onStatus]);
+    }, [enabled, id, map, name, onStatus]);
 
     const overlayEvents = useMemo(() => ({
         add: () => setEnabled(true),
@@ -102,20 +135,17 @@ export default function ElectricNetworkLayer({ onStatus }: { onStatus: (status: 
     }), []);
 
     return (
-        <>
-            <Pane name={paneName} style={{ zIndex: 390, pointerEvents: 'none' }} />
-            <LayersControl.Overlay name="Red eléctrica Luzparral (Paso Hondo)">
-                <LayerGroup eventHandlers={overlayEvents}>
-                    {enabled && visibleArea && (
-                        <GeoJSON
-                            key={visibleArea.bounds.toBBoxString()}
-                            data={visibleArea.data}
-                            interactive={false}
-                            style={{ renderer, color: '#4b5563', weight: 2, opacity: 0.8 }}
-                        />
-                    )}
-                </LayerGroup>
-            </LayersControl.Overlay>
-        </>
+        <LayersControl.Overlay name={name}>
+            <LayerGroup eventHandlers={overlayEvents}>
+                {enabled && visibleArea && visibleArea.data.geometry.coordinates.length > 0 && (
+                    <GeoJSON
+                        key={visibleArea.bounds.toBBoxString()}
+                        data={visibleArea.data}
+                        interactive={false}
+                        style={{ renderer, color: '#4b5563', weight: 2, opacity: 0.8 }}
+                    />
+                )}
+            </LayerGroup>
+        </LayersControl.Overlay>
     );
 }

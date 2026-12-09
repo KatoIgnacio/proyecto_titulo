@@ -5,15 +5,28 @@ namespace App\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class ElectricNetworkController extends Controller
 {
-    public const DATA_FILE = 'maps/red-lp-paso-hondo.geojson';
+    public const SECTORS = [
+        'bullileo' => 'Bullileo',
+        'paso-hondo' => 'Paso Hondo',
+        'san-carlos' => 'San Carlos',
+        'longavi' => 'Longaví',
+        'retiro' => 'Retiro',
+    ];
+
+    public static function dataFile(string $sector): string
+    {
+        return "maps/red-lp-{$sector}.geojson";
+    }
 
     public function __invoke(Request $request): JsonResponse
     {
         $bounds = $request->validate([
+            'sector' => ['sometimes', 'required', Rule::in(array_keys(self::SECTORS))],
             'north' => ['required', 'numeric', 'between:-90,90'],
             'south' => ['required', 'numeric', 'between:-90,90'],
             'east' => ['required', 'numeric', 'between:-180,180'],
@@ -29,7 +42,8 @@ class ElectricNetworkController extends Controller
             ]);
         }
 
-        $file = Storage::disk('local')->get(self::DATA_FILE);
+        $sector = $bounds['sector'] ?? 'paso-hondo';
+        $file = Storage::disk('local')->get(self::dataFile($sector));
         abort_if($file === null, 404);
 
         $network = json_decode($file, true);

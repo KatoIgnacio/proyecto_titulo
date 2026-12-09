@@ -20,7 +20,7 @@ class ElectricNetworkTest extends TestCase
     {
         Storage::fake('local');
         $line = [[-72.1, -36.2], [-71.9, -36.1]];
-        Storage::disk('local')->put(ElectricNetworkController::DATA_FILE, json_encode([
+        Storage::disk('local')->put(ElectricNetworkController::dataFile('paso-hondo'), json_encode([
             'type' => 'FeatureCollection',
             'features' => [
                 ['geometry' => ['type' => 'LineString', 'coordinates' => $line], 'properties' => ['internal' => 'test']],
@@ -42,8 +42,24 @@ class ElectricNetworkTest extends TestCase
             ->assertJsonPath('features.0.properties', null);
 
         $this->get('/contingencias/mapa')->assertInertia(fn (Assert $page) => $page
-            ->where('electricNetworkAvailable', true)
+            ->where('electricNetworkSectors', [['id' => 'paso-hondo', 'name' => 'Paso Hondo']])
             ->missing('electricNetwork'));
+    }
+
+    public function test_each_sector_is_requested_and_advertised_independently(): void
+    {
+        Storage::fake('local');
+        Storage::disk('local')->put(ElectricNetworkController::dataFile('retiro'), json_encode([
+            'type' => 'FeatureCollection',
+            'features' => [['geometry' => ['type' => 'LineString', 'coordinates' => [[-71.9, -36.2], [-71.8, -36.1]]]]],
+        ], JSON_THROW_ON_ERROR));
+        $this->actingAs(User::factory()->create(['role' => UserRole::Operator]));
+
+        $this->getJson(self::URL.'&sector=retiro')->assertOk()->assertJsonCount(1, 'features');
+        $this->getJson(self::URL.'&sector=paso-hondo')->assertNotFound();
+        $this->getJson(self::URL.'&sector=ln')->assertUnprocessable()->assertJsonValidationErrors('sector');
+        $this->get('/contingencias/mapa')->assertInertia(fn (Assert $page) => $page
+            ->where('electricNetworkSectors', [['id' => 'retiro', 'name' => 'Retiro']]));
     }
 
     public function test_map_still_opens_when_the_optional_dataset_is_missing(): void
@@ -56,6 +72,6 @@ class ElectricNetworkTest extends TestCase
             ->assertJsonValidationErrors('viewport');
         $this->get('/contingencias/mapa')->assertInertia(fn (Assert $page) => $page
             ->component('Contingencies/Map')
-            ->where('electricNetworkAvailable', false));
+            ->where('electricNetworkSectors', []));
     }
 }

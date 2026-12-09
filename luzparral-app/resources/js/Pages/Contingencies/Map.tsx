@@ -1,5 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import ElectricNetworkLayer from '@/Components/ElectricNetworkLayer';
+import ElectricNetworkLayers, { type NetworkSector } from '@/Components/ElectricNetworkLayer';
 import PeriodFields, { defaultCustomPeriod, type PeriodFilterValue } from '@/Components/PeriodFields';
 import { Head, Link, router } from '@inertiajs/react';
 import axios from 'axios';
@@ -119,7 +119,7 @@ type MapPageProps = {
         feeders: FeederOption[];
     };
     mapData: MapData;
-    electricNetworkAvailable: boolean;
+    electricNetworkSectors: NetworkSector[];
 };
 
 const statusLabels: Record<string, string> = {
@@ -357,7 +357,7 @@ export default function MapPage({
     referenceDate,
     filterOptions,
     mapData,
-    electricNetworkAvailable,
+    electricNetworkSectors,
 }: MapPageProps) {
     const toForm = (source: Filters): FilterForm => ({
         range: source.range,
@@ -378,7 +378,16 @@ export default function MapPage({
     const [selectedId, setSelectedId] = useState<number | null>(initialSelection);
     const [loadingViewport, setLoadingViewport] = useState(false);
     const [mapError, setMapError] = useState<string | null>(null);
-    const [electricNetworkStatus, setElectricNetworkStatus] = useState<string | null>(null);
+    const [electricNetworkStatuses, setElectricNetworkStatuses] = useState<Record<string, string>>({});
+    const updateElectricNetworkStatus = useCallback((sectorId: string, message: string | null) => {
+        setElectricNetworkStatuses((statuses) => {
+            if (message) return { ...statuses, [sectorId]: message };
+            if (!(sectorId in statuses)) return statuses;
+            const updated = { ...statuses };
+            delete updated[sectorId];
+            return updated;
+        });
+    }, []);
 
     useEffect(() => setForm(toForm(filters)), [filters]);
 
@@ -524,7 +533,9 @@ export default function MapPage({
                             <FitMapToEvents features={mapData.features} />
                             <ViewportDataLoader filters={filters} onData={handleMapData} onLoading={handleMapLoading} onError={handleMapError} />
                             <LayersControl position="topright">
-                                {electricNetworkAvailable && <ElectricNetworkLayer onStatus={setElectricNetworkStatus} />}
+                                {electricNetworkSectors.length > 0 && (
+                                    <ElectricNetworkLayers sectors={electricNetworkSectors} onStatus={updateElectricNetworkStatus} />
+                                )}
                                 <LayersControl.Overlay checked name="Contingencias">
                                     <LayerGroup>
                                         <ContingencyFeatures features={data.features} selectedId={selectedId} onSelect={setSelectedId} />
@@ -556,9 +567,11 @@ export default function MapPage({
                                     </button>
                                 </div>
                             )}
-                            {electricNetworkAvailable && electricNetworkStatus && (
-                                <p role="status" className="rounded-lg bg-white/95 px-3 py-2 text-slate-800 shadow">{electricNetworkStatus}</p>
-                            )}
+                            {electricNetworkSectors.map(({ id }) => electricNetworkStatuses[id] && (
+                                <p key={id} role="status" className="rounded-lg bg-white/95 px-3 py-2 text-slate-800 shadow">
+                                    {electricNetworkStatuses[id]}
+                                </p>
+                            ))}
                         </div>
 
                         {(loadingViewport || mapError || data.meta.features_truncated || data.meta.zones_truncated) && (
