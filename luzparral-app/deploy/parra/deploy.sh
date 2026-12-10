@@ -234,22 +234,23 @@ wait_for_application() {
     done
 }
 
-start_container "$image_reference"
-
-if wait_for_application; then
-    echo "Despliegue saludable: $environment_name en el puerto $host_port con $image_reference"
-    echo "Base privada: $database_container/$network_name (3306 no publicado)"
-    exit 0
+if start_container "$image_reference"; then
+    if wait_for_application; then
+        echo "Despliegue saludable: $environment_name en el puerto $host_port con $image_reference"
+        echo "Base privada: $database_container/$network_name (3306 no publicado)"
+        exit 0
+    fi
+    echo "ERROR: la nueva version no supero la comprobacion de salud." >&2
+else
+    echo "ERROR: Podman no pudo iniciar la nueva version." >&2
 fi
 
-echo "ERROR: la nueva version no supero la comprobacion de salud." >&2
 podman logs --tail 100 "$container_name" >&2 || true
 podman rm --force "$container_name" >/dev/null 2>&1 || true
 
 if [[ -n "$previous_image" ]] && podman image exists "$previous_image"; then
     echo "Intentando reversion automatica de la aplicacion a $previous_image" >&2
-    start_container "$previous_image"
-    if wait_for_application; then
+    if start_container "$previous_image" && wait_for_application; then
         echo "Reversion de aplicacion completada. Revise si la migracion requiere restaurar el respaldo." >&2
         exit 1
     fi

@@ -125,3 +125,49 @@ La medición de mosaicos corresponde a una sola navegación local. Quedan
 pendientes los recorridos autenticados del candidato en staging y HTTPS, la
 comparación de rendimiento del mapa bajo condiciones repetibles y la revisión
 visual de la impresión PDF. Estas comprobaciones son QA técnico.
+
+## Verificación posterior al despliegue de `6fb38f8cd12c`
+
+Fecha: 30 de noviembre de 2026. La salida operativa compartida reportó la
+imagen `luzparral-app:6fb38f8cd12c` en staging y producción. Producción mostró
+`running / healthy`, aplicación, esquema y conexión correctos, con el
+respaldo `production-20261130T220527Z.sql` verificado. Durante el arranque
+apareció un reinicio de conexión; las comprobaciones posteriores pasaron.
+
+### Pruebas ejecutadas sobre la versión publicada
+
+| ID | Entorno y procedimiento | Resultado |
+| --- | --- | --- |
+| REL-01 | Comparar el HEAD local con la etiqueta instalada según la salida operativa. | `6fb38f8cd12c` coincide. El árbol estaba limpio al iniciar el QA. |
+| REL-02 | Ejecutar `php artisan test --do-not-cache-result`. | 192 pruebas y 2151 aserciones, sin fallos. Incluye autenticación, sesión caducada, autorización, filtros, agrupación del mapa, importación transaccional, informes y manejo del 503 de base de datos. |
+| REL-03 | Ejecutar TypeScript sin emisión y Pint sobre los archivos PHP de la corrección. | Ambos correctos. El build de la imagen también terminó según el registro de despliegue. |
+| REL-04 | Abrir la raíz HTTPS en Chromium con un perfil nuevo y viewport de 390 × 844. | Llegó a `/sigcel/login` con HTTP 200. Ancho de documento de 390 px, sin desbordamiento horizontal en el acceso. |
+| REL-05 | Registrar los recursos y errores de JavaScript en ese acceso. | 28 recursos de compilación bajo `/sigcel/build/assets/`. Sin errores de red o JavaScript observados. |
+| REL-06 | Consultar dashboard, mapa, importaciones e informes como visitante. | Las cuatro rutas devolvieron 302 al login HTTPS y conservaron el prefijo `/sigcel`. |
+| REL-07 | Resolver los nombres vigentes desde el módulo principal y consultar con HEAD el JS de dashboard, mapa y pronóstico. | Los tres módulos devolvieron HTTP 200. La disponibilidad del módulo no comprueba el funcionamiento de la pantalla después de iniciar sesión. |
+| REL-08 | Inspeccionar cabeceras y atributos de cookies en la respuesta del login. | CSP, `X-Frame-Options: DENY` y `nosniff` presentes. Cookie de sesión con `Secure`, `HttpOnly`, `SameSite=Lax` y `Path=/sigcel/`. No se observó HSTS. |
+| REL-09 | Ejecutar `composer audit --locked` y `npm audit --omit=dev`. | Sin avisos publicados reportados para esos conjuntos al consultar. Los siete avisos npm de desarrollo del chequeo anterior se mantienen como pendiente de seguimiento. |
+
+El 404 reportado por el usuario en una pestaña abierta antes de actualizar
+correspondía a `WeatherForecast-DcJFKduv.js`. La verificación posterior
+encontró HTTP 404 para ese archivo anterior y HTTP 200 para el módulo
+referenciado por el despliegue. Un perfil de navegador nuevo cargó los
+recursos del acceso correctamente. No se verificó la navegación autenticada
+al pronóstico en esta pasada.
+
+### Cierre autenticado pendiente en Parra
+
+| ID | Qué comprobar | Criterio de aprobación |
+| --- | --- | --- |
+| E2E-01 | Ingresar con cuenta de prueba y recorrer el dashboard. | Se muestra «Corte de datos», los filtros actualizan los resultados, hay 10 filas por página y el icono de electrodependientes conserva su espacio al ampliar el zoom. |
+| E2E-02 | Navegar del panel al mapa y al pronóstico con una sesión nueva, observando Red. | Cargan JS y CSS bajo `/sigcel`, el mapa dibuja marcadores y mosaicos, y aparece el pronóstico para el rol autorizado. |
+| E2E-03 | Abrir el historial de importación de producción y revisar el mapa. | `IMP-000005` conserva 213 aceptadas. `IMP-000004` dejó de figurar. Los puntos del lote corregido se distribuyen en Parral, Longaví, Retiro y San Carlos. |
+| E2E-04 | Exportar CSV y PDF con datos sintéticos y revisar la vista previa de impresión. | Los conteos coinciden con los filtros, las cifras se leen a escala normal y las fichas conservan sus campos sin cortes. |
+| E2E-05 | Cerrar sesión y abrir de nuevo una ruta privada. | El navegador vuelve al acceso y el visitante recibe una redirección al login. |
+
+Para cada caso autenticado, registrar fecha, imagen, rol, resultado, evidencia
+sin credenciales ni cookies y descripción de cualquier fallo. Para rendimiento,
+medir por separado datos del área visible y mosaicos en varias navegaciones con
+y sin caché. Los resultados técnicos de este documento no equivalen a
+aceptación formal de usuarios. Los controles y las referencias normativas se
+describen en [Seguridad operativa](SEGURIDAD_OPERATIVA.md).
