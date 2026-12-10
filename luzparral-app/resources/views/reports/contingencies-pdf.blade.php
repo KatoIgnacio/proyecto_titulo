@@ -30,13 +30,13 @@
         .summary { border-spacing: 6px 0; margin: 0 -6px 10px; width: 101.2%; }
         .summary td { border: 1px solid #d8e2ef; border-bottom: 3px solid #1646a3; border-radius: 4px; padding: 9px 10px; width: 33.33%; }
         .summary .label { color: #64748b; font-size: 8.5px; font-weight: bold; text-transform: uppercase; }
-        .summary .value { font-size: 17px; font-weight: bold; margin-top: 3px; }
+        .summary .value { font-size: 15pt; font-weight: bold; margin-top: 3px; }
         .executive { background: #f8fafc; border: 1px solid #dbe3ee; border-radius: 5px; line-height: 1.55; margin-bottom: 9px; padding: 9px 11px; }
         .executive strong { color: #1646a3; }
         .insights { border-spacing: 6px 0; margin: 0 -6px 9px; width: 101.2%; }
         .insights td { background: #fff; border: 1px solid #dbe3ee; border-radius: 4px; padding: 9px 10px; vertical-align: top; width: 50%; }
         .insight-label { color: #64748b; font-size: 8.5px; font-weight: bold; text-transform: uppercase; }
-        .insight-value { color: #102a56; font-size: 13px; font-weight: bold; margin: 3px 0; }
+        .insight-value { color: #102a56; font-size: 11pt; font-weight: bold; margin: 3px 0; }
         .chart-card, .map-card { border: 1px solid #dbe3ee; border-radius: 5px; padding: 8px 10px; }
         .chart-card img { display: block; height: 240px; width: 100%; }
         .map-card img { display: block; height: 240px; object-fit: contain; width: 100%; }
@@ -49,8 +49,11 @@
         .two-column > tbody > tr > td { vertical-align: top; width: 50%; }
         .panel { border: 1px solid #dbe3ee; border-radius: 5px; padding: 10px; }
         .bar-row { margin-bottom: 9px; }
-        .bar-label { color: #334155; font-size: 7.5px; margin-bottom: 3px; }
-        .bar-label strong { color: #0f172a; }
+        .bar-label { border-collapse: collapse; margin-bottom: 3px; table-layout: fixed; width: 100%; }
+        .bar-label td { color: #334155; font-size: 8.5pt; line-height: 1.2; padding: 0; vertical-align: middle; }
+        .bar-label .bar-name { color: #0f172a; font-weight: bold; width: 40%; }
+        .bar-label .bar-value { text-align: right; width: 60%; }
+        .bar-label td.numeric-value, .numeric-value { color: #0f172a; font-size: 10.5pt; font-weight: bold; }
         .bar-track { background: #e8eef6; border-radius: 5px; height: 7px; overflow: hidden; }
         .bar-fill { background: #2563eb; border-radius: 5px; height: 7px; }
         .bar-fill.green { background: #10b981; }
@@ -63,6 +66,7 @@
         table.data td { border-bottom: 1px solid #e2e8f0; font-size: 9.5px; line-height: 1.45; padding: 7px 6px; vertical-align: top; }
         table.data tbody tr:nth-child(even) { background: #f8fafc; }
         table.data .num { text-align: right; }
+        table.data td.num { color: #0f172a; font-size: 10pt; font-weight: bold; line-height: 1.2; }
         .trend-table { margin-top: 8px; }
         .trend-table td, .trend-table th { padding-bottom: 4px !important; padding-top: 4px !important; }
         .detail-page .section-head { margin-bottom: 14px; }
@@ -84,7 +88,6 @@
         .timeline-note { color: #64748b; font-size: 10px; line-height: 1.4; margin-top: 2px; }
         .tag { background: #e8eef6; border-radius: 8px; display: inline-block; font-size: 9.5px; margin-top: 4px; padding: 2px 7px; }
         .empty { color: #64748b; padding: 24px !important; text-align: center; }
-        .ethics { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 4px; color: #166534; font-size: 6.8px; margin-top: 9px; padding: 6px 8px; }
         footer { bottom: -9mm; color: #64748b; font-size: 7.5px; left: 0; position: fixed; right: 0; text-align: center; }
         .page:after { content: counter(page); }
     </style>
@@ -155,12 +158,16 @@
                 <td>
                     <div class="insight-label">{{ $includesAnalytics ? 'Comuna más afectada' : 'Contingencias seleccionadas' }}</div>
                     <div class="insight-value">{{ $includesAnalytics ? ($analytics['topCommune']['name'] ?? 'Sin datos') : number_format($summary['total'], 0, ',', '.') }}</div>
-                    <div class="muted small">{{ $includesAnalytics ? number_format($analytics['topCommune']['affected'] ?? 0, 0, ',', '.').' afectados acumulados' : 'fichas operacionales' }}</div>
+                    @if ($includesAnalytics && $analytics['topCommune'])
+                        <div class="muted small">{{ number_format($analytics['topCommune']['affected'], 0, ',', '.') }} afectados acumulados</div>
+                    @endif
                 </td>
                 <td>
                     <div class="insight-label">{{ $includesAnalytics ? 'Mayor período de afectación' : 'Hitos históricos' }}</div>
                     <div class="insight-value">{{ $includesAnalytics ? ($analytics['peak']['label'] ?? 'Sin datos') : number_format($analytics['historyCount'], 0, ',', '.') }}</div>
-                    <div class="muted small">{{ $includesAnalytics ? number_format($analytics['peak']['affected'] ?? 0, 0, ',', '.').' afectados reportados' : 'eventos de trazabilidad' }}</div>
+                    @if ($includesAnalytics && $analytics['peak'])
+                        <div class="muted small">{{ number_format($analytics['peak']['affected'], 0, ',', '.') }} afectados reportados</div>
+                    @endif
                 </td>
             </tr>
             <tr>
@@ -243,10 +250,10 @@
                         <h3>Comunas con mayor afectación</h3>
                         @forelse ($analytics['communes']->take(5) as $commune)
                             <div class="bar-row">
-                                <div class="bar-label">
-                                    <strong>{{ $commune['name'] }}</strong>
-                                    <span style="float: right">{{ number_format($commune['affected'], 0, ',', '.') }} afectados · {{ $commune['incidents'] }} eventos</span>
-                                </div>
+                                <table class="bar-label"><tr>
+                                    <td class="bar-name">{{ $commune['name'] }}</td>
+                                    <td class="bar-value"><span class="nowrap"><strong class="numeric-value">{{ number_format($commune['affected'], 0, ',', '.') }}</strong> afectados</span> · <span class="nowrap"><strong class="numeric-value">{{ number_format($commune['incidents'], 0, ',', '.') }}</strong> eventos</span></td>
+                                </tr></table>
                                 <div class="bar-track"><div class="bar-fill" style="width: {{ max(2, round(($commune['affected'] / $maxCommuneAffected) * 100)) }}%"></div></div>
                             </div>
                         @empty
@@ -259,7 +266,10 @@
                         <h3>Distribución por estado</h3>
                         @foreach ($analytics['statuses'] as $status)
                             <div class="bar-row">
-                                <div class="bar-label"><strong>{{ $status['label'] }}</strong><span style="float: right">{{ $status['total'] }} · {{ $status['percentage'] }}%</span></div>
+                                <table class="bar-label"><tr>
+                                    <td class="bar-name">{{ $status['label'] }}</td>
+                                    <td class="bar-value numeric-value">{{ number_format($status['total'], 0, ',', '.') }} · {{ $status['percentage'] }}%</td>
+                                </tr></table>
                                 <div class="bar-track"><div class="bar-fill green" style="width: {{ max(2, $status['percentage']) }}%"></div></div>
                             </div>
                         @endforeach
@@ -268,7 +278,10 @@
                         <h3>Distribución por criticidad</h3>
                         @foreach ($analytics['priorities'] as $priority)
                             <div class="bar-row">
-                                <div class="bar-label"><strong>{{ $priority['label'] }}</strong><span style="float: right">{{ $priority['total'] }} · {{ $priority['percentage'] }}%</span></div>
+                                <table class="bar-label"><tr>
+                                    <td class="bar-name">{{ $priority['label'] }}</td>
+                                    <td class="bar-value numeric-value">{{ number_format($priority['total'], 0, ',', '.') }} · {{ $priority['percentage'] }}%</td>
+                                </tr></table>
                                 <div class="bar-track"><div class="bar-fill orange" style="width: {{ max(2, $priority['percentage']) }}%"></div></div>
                             </div>
                         @endforeach
@@ -303,7 +316,6 @@
             </tbody>
         </table>
 
-        <div class="ethics">Datos de demostración para fines académicos.</div>
     </section>
     @endif
 
@@ -325,7 +337,7 @@
                         <td style="width: 33.33%"><div class="field-label">Estado</div><div class="field-value">{{ $row['status'] }}</div><div class="tag">{{ $row['priority'] }}</div></td>
                     </tr>
                     <tr>
-                        <td><div class="field-label">Impacto</div><div class="field-value">{{ number_format($row['affected_total'], 0, ',', '.') }} afectados</div><div class="muted small">{{ number_format($row['critical_affected'], 0, ',', '.') }} críticos · {{ number_format($row['electrodependent_affected'], 0, ',', '.') }} electrodependientes</div></td>
+                        <td><div class="field-label">Impacto</div><div class="field-value">{{ number_format($row['affected_total'], 0, ',', '.') }} afectados</div><div class="muted small"><span class="nowrap"><strong class="numeric-value">{{ number_format($row['critical_affected'], 0, ',', '.') }}</strong> críticos</span> · <span class="nowrap"><strong class="numeric-value">{{ number_format($row['electrodependent_affected'], 0, ',', '.') }}</strong> electrodependientes</span></div></td>
                         <td><div class="field-label">Inicio</div><div class="field-value">{{ $row['started_at'] }}</div></td>
                         <td><div class="field-label">Reposición</div><div class="field-value">{{ $row['restored_at'] !== '' ? $row['restored_at'] : 'Pendiente' }}</div><div class="muted small">Duración: {{ $row['duration_minutes'] === null ? 'sin registro' : number_format($row['duration_minutes'], 0, ',', '.').' min' }}</div></td>
                     </tr>
@@ -335,8 +347,10 @@
                     <div class="timeline-title">Evolución cronológica</div>
                     @forelse ($row['history'] as $event)
                         <div class="timeline-event">
-                            <strong>{{ $event['event_at'] }} · {{ $event['status'] }}</strong>
-                            <div class="timeline-note">{{ $event['note'] }} · {{ $event['responsible'] }}</div>
+                            <strong>{{ $event['event_at'] }} · {{ $event['status'] }}@if ($event['responsible'] === null) · {{ $event['source'] }}@endif</strong>
+                            @if ($event['note'] !== null || $event['responsible'] !== null)
+                                <div class="timeline-note">{{ implode(' · ', array_filter([$event['note'], $event['responsible']], fn ($value) => $value !== null)) }}</div>
+                            @endif
                         </div>
                     @empty
                         <span class="muted">Sin hitos históricos registrados.</span>

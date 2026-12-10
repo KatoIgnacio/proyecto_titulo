@@ -76,10 +76,10 @@ class ContingencyDetailTest extends TestCase
         ContingencyHistory::query()->create([
             'contingency_id' => $contingency->id,
             'status' => 'reported',
-            'note' => 'Evento sintético reportado.',
+            'note' => 'Contingencia sintética incorporada mediante importación controlada.',
             'event_at' => '2026-09-09 10:00:00',
             'user_id' => $user->id,
-            'source' => 'synthetic',
+            'source' => 'import',
             'created_at' => '2026-09-09 10:00:00',
         ]);
         ContingencyHistory::query()->create([
@@ -105,6 +105,12 @@ class ContingencyDetailTest extends TestCase
                 ->where('impactSummary.averageMinutes', 90)
                 ->has('history', 2)
                 ->where('history.0.status', 'in_progress')
+                ->where('history.0.note', 'Evento sintético en atención.')
+                ->where('history.0.user', $user->name)
+                ->where('history.1.status', 'reported')
+                ->where('history.1.source', 'import')
+                ->where('history.1.note', null)
+                ->where('history.1.user', null)
                 ->missing('customers')
                 ->has('fieldReports', 0)
                 ->has('fieldReportProgressOptions', 4));

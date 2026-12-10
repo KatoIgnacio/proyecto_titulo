@@ -173,13 +173,14 @@ class ContingencyReportData
                 ? $contingency->history->sortBy('event_at')->values()->map(fn ($event) => [
                     'event_at' => $event->event_at?->format('d-m-Y H:i') ?? '',
                     'status' => $this->statusLabel($event->status),
-                    'note' => $event->note,
+                    'note' => $event->displayNote(),
                     'source' => match ($event->source) {
+                        'import' => 'Importación',
                         'system' => 'Sistema',
                         'user' => 'Usuario',
                         default => ucfirst((string) $event->source),
                     },
-                    'responsible' => $event->user?->name ?? 'Proceso automático',
+                    'responsible' => $event->source === 'import' ? null : $event->user?->name,
                 ])->values()
                 : collect(),
         ])->values();

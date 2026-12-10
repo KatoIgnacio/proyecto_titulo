@@ -57,8 +57,7 @@ class OperationalInterfaceContentTest extends TestCase
         $this->assertStringContainsString('Trazabilidad de origen', $expedient);
         $this->assertStringContainsString('trazabilidad histórica', $expedient);
         $this->assertStringContainsString('trazabilidad', mb_strtolower($reports));
-        $this->assertStringContainsString('Datos de demostración para fines académicos.', $pdf);
-        $this->assertSame(1, substr_count($pdf, 'Datos de demostración para fines académicos.'));
+        $this->assertStringNotContainsString('Datos de demostración para fines académicos.', $pdf);
         $this->assertStringNotContainsString('Los valores presentados son sintéticos y agregados.', $pdf);
     }
 
@@ -107,7 +106,7 @@ class OperationalInterfaceContentTest extends TestCase
 
         $this->assertStringNotContainsString('Contingencia sintética incorporada mediante importación controlada.', $importer);
         $this->assertStringContainsString('Interrupción asociada a falla de equipamiento.', $generator);
-        $this->assertStringContainsString('Contingencia incorporada mediante importación controlada.', $importer);
+        $this->assertStringNotContainsString('Contingencia incorporada mediante importación controlada.', $importer);
     }
 
     public function test_qa_access_and_download_safeguards_are_present(): void

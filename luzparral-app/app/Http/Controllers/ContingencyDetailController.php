@@ -73,10 +73,10 @@ class ContingencyDetailController extends Controller
                 ->map(fn ($event) => [
                     'id' => $event->id,
                     'status' => $event->status,
-                    'note' => $event->note,
+                    'note' => $event->displayNote(),
                     'event_at' => $event->event_at?->toIso8601String(),
                     'source' => $event->source,
-                    'user' => $event->user?->name,
+                    'user' => $event->source === 'import' ? null : $event->user?->name,
                 ]),
             'fieldReports' => $contingency->fieldReports
                 ->map(fn ($report) => [

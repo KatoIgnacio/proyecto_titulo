@@ -105,7 +105,7 @@ class ImportContingencies
                     ]);
                     $contingency->history()->create([
                         'status' => $contingency->status,
-                        'note' => 'Contingencia incorporada mediante importación controlada.',
+                        'note' => '',
                         'event_at' => $contingency->started_at,
                         'user_id' => $user->id,
                         'source' => 'import',

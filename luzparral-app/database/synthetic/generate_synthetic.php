@@ -383,7 +383,7 @@ try {
         $updateContingency->execute([$priority, $affectedCount, $criticalAffected, $electrodependentAffected, dt($restoredAt ?? $startedAt), $contingencyId]);
 
         $historyRows = [
-            ['reported', 'Contingencia registrada por importación.', $startedAt, null, 'import'],
+            ['reported', '', $startedAt, null, 'import'],
         ];
         if ($status !== 'reported') {
             $historyRows[] = ['assigned', 'Asignación a equipo de operación.', $startedAt->add(new DateInterval('PT10M')), $createdBy, 'user'];

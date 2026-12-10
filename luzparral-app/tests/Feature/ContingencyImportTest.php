@@ -150,6 +150,7 @@ class ContingencyImportTest extends TestCase
             'contingency_id' => Contingency::query()->where('code', 'SYN-IMPORT-010')->value('id'),
             'source' => 'import',
             'user_id' => $supervisor->id,
+            'note' => '',
         ]);
 
         $this->actingAs($supervisor)

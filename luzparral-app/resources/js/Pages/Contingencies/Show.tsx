@@ -27,7 +27,7 @@ type ContingencyDetail = {
 type HistoryEvent = {
     id: number;
     status: string;
-    note: string;
+    note: string | null;
     event_at: string | null;
     source: string;
     user: string | null;
@@ -844,9 +844,9 @@ export default function Show({ contingency, impactSummary, history, fieldReports
                                                 </span>
                                                 <time className="text-xs text-slate-500">{formatDate(event.event_at)}</time>
                                             </div>
-                                            <p className="mt-2 text-sm leading-relaxed text-slate-700">{event.note}</p>
+                                            {event.note && <p className="mt-2 text-sm leading-relaxed text-slate-700">{event.note}</p>}
                                             <p className="mt-2 text-[11px] text-slate-400">
-                                                {event.user ? `Responsable: ${event.user}` : 'Actualización automática'} · {sourceLabels[event.source] ?? event.source}
+                                                {event.user && `Responsable: ${event.user} · `}{sourceLabels[event.source] ?? event.source}
                                             </p>
                                         </div>
                                     </li>
