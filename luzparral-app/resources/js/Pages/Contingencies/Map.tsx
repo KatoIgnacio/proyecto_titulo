@@ -1,4 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { hasInformativeContingencyDescription } from '@/contingencyDescription';
 import ElectricNetworkLayers, { type NetworkSector } from '@/Components/ElectricNetworkLayer';
 import PeriodFields, { defaultCustomPeriod, type PeriodFilterValue } from '@/Components/PeriodFields';
 import { Head, Link, router } from '@inertiajs/react';
@@ -448,7 +449,7 @@ export default function MapPage({
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
                         <span className="rounded-full bg-slate-100 px-3 py-1.5 text-slate-700">
-                            {numberFormatter.format(data.summary.events)} eventos visibles
+                            {numberFormatter.format(data.summary.events)} contingencias visibles
                         </span>
                         <span className="rounded-full bg-rose-50 px-3 py-1.5 text-rose-700">
                             {numberFormatter.format(data.summary.affected)} afectados
@@ -560,7 +561,7 @@ export default function MapPage({
                         <div className="pointer-events-none absolute left-4 top-4 z-[500] max-w-56 space-y-2 text-xs">
                             {data.features.length === 0 && !loadingViewport && (
                                 <div className="rounded-lg bg-white/95 px-3 py-2 shadow">
-                                    <p className="font-semibold text-slate-900">No hay eventos para esta selección.</p>
+                                    <p className="font-semibold text-slate-900">No hay contingencias para esta selección.</p>
                                     <button type="button" onClick={reset} className="pointer-events-auto mt-1 font-bold text-blue-700">
                                         Restablecer vista
                                     </button>
@@ -611,7 +612,7 @@ export default function MapPage({
                                     ))}
                                 </div>
                                 <p className="mt-1.5 max-w-48 text-[10px] leading-4 text-slate-500">
-                                    El tamaño crece según los eventos agrupados al nivel de acercamiento actual.
+                                    El tamaño crece según las contingencias agrupadas al nivel de acercamiento actual.
                                 </p>
                             </div>
                         </div>
@@ -625,7 +626,6 @@ export default function MapPage({
                                         <div>
                                             <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">Expediente operacional</p>
                                             <h2 className="mt-1 font-mono text-lg font-black text-slate-900">{selected.code}</h2>
-                                            <p className="mt-1 font-mono text-xs text-slate-500">{selected.osf_code}</p>
                                         </div>
                                         <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyles[selected.status] ?? 'bg-slate-100 text-slate-600'}`}>
                                             {statusLabels[selected.status] ?? selected.status}
@@ -633,7 +633,7 @@ export default function MapPage({
                                     </div>
 
                                     <label className="mt-4 block text-xs font-semibold text-slate-600">
-                                        Evento seleccionado
+                                        Contingencia seleccionada
                                         <select
                                             value={selected.id}
                                             onChange={(event) => setSelectedId(Number(event.target.value))}
@@ -684,7 +684,9 @@ export default function MapPage({
                                     <div>
                                         <p className="text-xs font-semibold text-slate-500">Causa registrada</p>
                                         <p className="mt-1 font-semibold text-slate-900">{causeLabels[selected.cause] ?? selected.cause}</p>
-                                        <p className="mt-2 rounded-lg bg-slate-50 p-3 text-sm leading-relaxed text-slate-600">{selected.description}</p>
+                                        {hasInformativeContingencyDescription(selected.description) && (
+                                            <p className="mt-2 rounded-lg bg-slate-50 p-3 text-sm leading-relaxed text-slate-600">{selected.description}</p>
+                                        )}
                                     </div>
 
                                     <dl className="space-y-3 border-t border-slate-100 pt-4 text-sm">
@@ -708,7 +710,7 @@ export default function MapPage({
                             </div>
                         ) : (
                             <div className="flex min-h-72 items-center justify-center p-6 text-center text-sm text-slate-500">
-                                Acerca el mapa o selecciona un evento individual para consultar el detalle.
+                                Acerca el mapa o selecciona una contingencia individual para consultar el detalle.
                             </div>
                         )}
                     </aside>

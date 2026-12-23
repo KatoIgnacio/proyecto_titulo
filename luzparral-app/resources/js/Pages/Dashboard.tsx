@@ -220,7 +220,8 @@ function TrendChart({ points }: { points: TrendPoint[] }) {
     const maxValue = tickCount * tickStep;
     const stepX = (width - paddingX * 2) / points.length;
     const toY = (value: number) => paddingTop + plotHeight - (value / maxValue) * plotHeight;
-    const barWidth = Math.min(56, stepX * 0.65);
+    const toX = (index: number) => paddingX + (index + 0.5) * stepX;
+    const linePoints = points.map((point, index) => `${toX(index)},${toY(point.incidents)}`).join(' ');
 
     return (
         <div className="overflow-x-auto overflow-y-hidden">
@@ -250,15 +251,16 @@ function TrendChart({ points }: { points: TrendPoint[] }) {
                         </g>
                     );
                 })}
+                <polyline points={linePoints} fill="none" stroke="#2563eb" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
                 {points.map((point, index) => {
-                    const x = paddingX + (index + 0.5) * stepX;
+                    const x = toX(index);
                     const y = toY(point.incidents);
                     const label = new Intl.DateTimeFormat('es-CL', { day: '2-digit', month: 'short' }).format(new Date(`${point.date}T12:00:00`));
                     return (
                         <g key={point.date}>
                             <title>{`${point.date}: ${formatNumber(point.incidents)} contingencias`}</title>
-                            <rect x={x - barWidth / 2} y={y} width={barWidth} height={toY(0) - y} fill="#2563eb" rx="2" />
-                            <text x={x} y={y - 6} fill="#334155" fontSize="13" fontWeight="600" textAnchor="middle">{formatNumber(point.incidents)}</text>
+                            <circle cx={x} cy={y} r="4" fill="white" stroke="#2563eb" strokeWidth="2" />
+                            <text x={x} y={y - 9} fill="#334155" fontSize="13" fontWeight="600" textAnchor="middle">{formatNumber(point.incidents)}</text>
                             <text x={x} y={height - 13} fill="#64748b" fontSize="12" textAnchor="middle">{label}</text>
                         </g>
                     );
@@ -536,8 +538,8 @@ export default function Dashboard({
                     <MetricCard label="Activas" value={formatNumber(metrics.active)} note={`de ${formatNumber(metrics.total)} contingencias filtradas`} accent="border-b-4 border-b-rose-500" icon={<MiniIcon path={<path d="M12 9v4m0 4h.01M10.3 3.8 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.8a2 2 0 0 0-3.4 0Z" />} />} />
                     <MetricCard label="Clientes afectados activos" value={formatNumber(metrics.affected)} note="en contingencias activas" accent="border-b-4 border-b-slate-700" icon={<MiniIcon path={<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87" />} />} />
                     <MetricCard label="Clientes repuestos" value={formatNumber(metrics.restored)} note="suministros repuestos en el período" accent="border-b-4 border-b-emerald-500" icon={<MiniIcon path={<path d="m20 6-11 11-5-5" />} />} />
-                    <MetricCard label="Clientes críticos" value={formatNumber(metrics.critical)} note="afectados en eventos activos" accent="border-b-4 border-b-orange-500" icon={<MiniIcon path={<path d="M12 3 3 7v5c0 5 3.8 8.5 9 9 5.2-.5 9-4 9-9V7l-9-4Zm0 5v5m0 4h.01" />} />} />
-                    <MetricCard label="Electrodependientes" value={formatNumber(metrics.electrodependent)} note="afectados en eventos activos" accent="border-b-4 border-b-blue-600" icon={<MiniIcon path={<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />} />} />
+                    <MetricCard label="Clientes críticos" value={formatNumber(metrics.critical)} note="afectados en contingencias activas" accent="border-b-4 border-b-orange-500" icon={<MiniIcon path={<path d="M12 3 3 7v5c0 5 3.8 8.5 9 9 5.2-.5 9-4 9-9V7l-9-4Zm0 5v5m0 4h.01" />} />} />
+                    <MetricCard label="Electrodependientes" value={formatNumber(metrics.electrodependent)} note="afectados en contingencias activas" accent="border-b-4 border-b-blue-600" icon={<MiniIcon path={<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />} />} />
                     <MetricCard label="Duración promedio" value={metrics.averageMinutes === null ? '—' : `${formatNumber(metrics.averageMinutes)} min`} note="por suministro con duración registrada" accent="border-b-4 border-b-slate-400" icon={<MiniIcon path={<path d="M12 6v6l4 2m5-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />} />} />
                 </section>
 
@@ -656,7 +658,7 @@ export default function Dashboard({
                     <article aria-labelledby="status-distribution-title" className="rounded-xl border border-slate-200 bg-slate-50/60 p-5 shadow-sm sm:p-6">
                         <div className="mb-6">
                             <h2 id="status-distribution-title" className="font-bold text-slate-900">Contingencias por estado</h2>
-                            <p className="mt-1 text-xs text-slate-500">Situación operativa de los eventos incluidos en los filtros.</p>
+                            <p className="mt-1 text-xs text-slate-500">Situación operativa de las contingencias incluidas en los filtros.</p>
                         </div>
                         <DistributionPieChart
                             ariaLabel="Distribución de contingencias por estado"

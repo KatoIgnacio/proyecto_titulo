@@ -72,24 +72,13 @@ unset LUZPARRAL_USER_OPERATOR1_PASSWORD LUZPARRAL_USER_OPERATOR2_PASSWORD
 unset LUZPARRAL_USER_VIEWER_PASSWORD
 ```
 
-## Autorregistro de cuentas de Consulta
+## Acceso de cuentas de Consulta
 
-Una persona evaluadora puede abrir `/register` desde la pantalla de acceso y
-crear su propia cuenta temporal de Consulta. El formulario exige nombre,
-correo único y una contraseña de al menos 12 caracteres con mayúsculas,
-minúsculas, números y símbolos. La cuenta vence automáticamente después de
-siete días, se somete a limitación de frecuencia y siempre recibe el rol
-Consulta; el cliente no puede solicitar ni alterar privilegios superiores.
-
-No existe un flujo administrativo paralelo para generar credenciales. Cada
-persona evaluadora define su propio correo y contraseña en el formulario
-público; esto evita entregar claves por canales externos y mantiene un único
-punto de entrada verificable.
-
-El estado efectivo exige simultáneamente `active=true` y un `expires_at`
-futuro. Al cumplirse los siete días, el middleware cierra el acceso. Las
-cuentas de autorregistro forman parte del máximo institucional de diez cuentas
-activas.
+El registro público se ha retirado. El acceso requiere una cuenta previamente
+autorizada mediante el aprovisionamiento institucional. Las cuentas temporales
+preexistentes conservan su fecha de vencimiento y se deben revisar antes de
+publicar la nueva versión. El acceso efectivo exige `active=true` y, si existe
+`expires_at`, que la fecha sea futura.
 
 Existe un único rol Consulta. Una cuenta de Consulta puede ser permanente o
 temporal; la diferencia es exclusivamente su fecha de vencimiento, no sus
@@ -119,8 +108,8 @@ cambiar `MAIL_MAILER=smtp` y establecer `PASSWORD_RESET_ENABLED=true`.
 
 ## Sesiones y cuentas
 
-- El registro público crea exclusivamente cuentas temporales de Consulta y no
-  permite elegir roles. No existe eliminación de la propia cuenta.
+- El registro público está deshabilitado. No existe eliminación de la propia
+  cuenta.
 - La sesión de producción dura 60 minutos y expira al cerrar el navegador.
 - La opción de recordar la sesión está deshabilitada.
 - Las sesiones se almacenan cifradas en MySQL; las cookies son HTTP-only y

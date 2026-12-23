@@ -57,8 +57,9 @@ construida, el servidor institucional no necesita descargar esas dependencias.
 - La base de demostración se genera con el conjunto sintético
   `luzparral-synthetic-v1` y no contiene información real de clientes ni de
   personas electrodependientes.
-- `CIOP_DATA` y `CIOP_WEB` son antecedentes históricos y de referencia. No se
-  copian a la imagen ni se cargan automáticamente durante el arranque.
+- CIOP_WEB se conserva en el historial Git (commit `1f22822`). CIOP_DATA es
+  un antecedente privado fuera del repositorio. Ninguno se copia a la imagen
+  ni se carga durante el arranque.
 - La carga desde terreno, sincronización automática con sistemas externos y
   control directo de la red eléctrica permanecen fuera del alcance de esta
   versión.

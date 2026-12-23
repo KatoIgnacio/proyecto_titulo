@@ -6,9 +6,9 @@ Aplicación principal del proyecto de título de Kato Bello Martínez y Carlos
 Sepúlveda Navarrete. El sistema utiliza Laravel 12, Inertia, React con
 TypeScript y MySQL.
 
-El prototipo histórico permanece en `../CIOP_WEB` y los archivos operacionales
-en `../CIOP_DATA`. Ninguno de esos archivos se carga automáticamente en esta
-aplicación.
+El prototipo histórico CIOP_WEB se conserva en el historial de Git (commit
+`1f22822`). CIOP_DATA contiene archivos de referencia privados fuera del
+repositorio. Ninguno es una dependencia de ejecución.
 
 ## Preparación local
 
@@ -38,9 +38,8 @@ la línea base. El segundo crea solamente las tablas internas faltantes de Larav
 
 El seeder crea cinco usuarios para desarrollo solamente cuando se proporciona
 `LUZPARRAL_DEMO_PASSWORD`; no contiene ni imprime una contraseña conocida y se
-niega a ejecutarse en producción. El acceso público permite crear únicamente
-cuentas temporales de Consulta, con vigencia de siete días, contraseña robusta
-y sujeción al límite institucional de usuarios activos.
+niega a ejecutarse en producción. El acceso requiere una cuenta previamente
+autorizada y aprovisionada; el registro público se ha retirado.
 
 ## Datos sintéticos completos
 
@@ -69,9 +68,8 @@ validación están descritos en [`docs/CICLO_BASE_DATOS.md`](docs/CICLO_BASE_DAT
 El aprovisionamiento de las cinco cuentas, la recuperación sin SMTP y las
 protecciones de sesión están documentados en
 [`docs/SEGURIDAD_OPERATIVA.md`](docs/SEGURIDAD_OPERATIVA.md). Esa guía también
-describe el autorregistro de cuentas de Consulta desde el acceso público, su
-vencimiento automático y sus permisos de solo lectura. No existe un flujo
-administrativo paralelo para generar credenciales temporales.
+describe el acceso de cuentas de Consulta autorizadas, el vencimiento de las
+cuentas temporales existentes y sus permisos de solo lectura.
 
 Los informes permiten filtrar contingencias con o sin clientes críticos y
 electrodependientes. Los PDF ejecutivo, de desarrollo e integral incorporan un

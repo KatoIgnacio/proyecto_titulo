@@ -1,4 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { hasInformativeContingencyDescription } from '@/contingencyDescription';
 import { PageProps } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { useRef, useState } from 'react';
@@ -663,7 +664,7 @@ function StatusUpdateForm({
     );
 }
 
-export default function Show({ contingency, impactSummary, history, fieldReports, fieldReportProgressOptions, source, contingencyOptions, availableStatusTransitions }: ShowPageProps) {
+export default function Show({ contingency, impactSummary, history, fieldReports, fieldReportProgressOptions, contingencyOptions, availableStatusTransitions }: ShowPageProps) {
     const { auth, flash } = usePage<PageProps>().props;
     const restorationPercentage = impactSummary.registered > 0
         ? Math.round((impactSummary.restored / impactSummary.registered) * 100)
@@ -676,7 +677,6 @@ export default function Show({ contingency, impactSummary, history, fieldReports
                     <div>
                         <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-blue-600">Expediente operacional</p>
                         <h1 className="mt-1 text-xl font-black text-slate-900 sm:text-2xl">Detalle de contingencia</h1>
-                        <p className="mt-1 text-sm text-slate-500"><span className="font-mono font-semibold text-slate-700">{contingency.code}</span> · Registro consolidado del evento y su trazabilidad histórica.</p>
                     </div>
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                         <label className="text-xs font-semibold text-slate-600">
@@ -765,10 +765,12 @@ export default function Show({ contingency, impactSummary, history, fieldReports
                                 <DataItem label="Causa" value={causeLabels[contingency.cause] ?? contingency.cause} />
                             </dl>
 
-                            <div className="mt-6 rounded-lg bg-slate-50 p-4">
-                                <p className="text-xs font-semibold text-slate-500">Descripción del evento</p>
-                                <p className="mt-2 text-sm leading-relaxed text-slate-700">{contingency.description}</p>
-                            </div>
+                            {hasInformativeContingencyDescription(contingency.description) && (
+                                <div className="mt-6 rounded-lg bg-slate-50 p-4">
+                                    <p className="text-xs font-semibold text-slate-500">Descripción de la contingencia</p>
+                                    <p className="mt-2 text-sm leading-relaxed text-slate-700">{contingency.description}</p>
+                                </div>
+                            )}
                         </article>
 
                         <FieldReportsPanel
@@ -803,19 +805,6 @@ export default function Show({ contingency, impactSummary, history, fieldReports
                             </div>
                         </article>
 
-                        <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                            <h2 className="font-bold text-slate-900">Trazabilidad de origen</h2>
-                            <p className="mt-1 text-xs text-slate-500">Procedencia técnica del registro incorporado al sistema.</p>
-                            {source ? (
-                                <dl className="mt-5 grid gap-5 sm:grid-cols-3">
-                                    <DataItem label="Fuente" value={source.name} />
-                                    <DataItem label="Archivo de origen" value={source.file} mono />
-                                    <DataItem label="Importación completada" value={formatDate(source.completed_at)} />
-                                </dl>
-                            ) : (
-                                <p className="mt-4 text-sm text-slate-500">El evento no tiene un lote de importación asociado.</p>
-                            )}
-                        </article>
                     </div>
 
                     <aside className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">

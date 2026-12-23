@@ -46,7 +46,7 @@ class OperationalInterfaceContentTest extends TestCase
         }
     }
 
-    public function test_traceability_is_kept_in_the_expedient_and_reports_instead_of_the_dashboard(): void
+    public function test_traceability_copy_is_removed_from_operational_detail_and_kept_in_reports(): void
     {
         $dashboard = (string) file_get_contents(base_path('resources/js/Pages/Dashboard.tsx'));
         $expedient = (string) file_get_contents(base_path('resources/js/Pages/Contingencies/Show.tsx'));
@@ -54,8 +54,9 @@ class OperationalInterfaceContentTest extends TestCase
         $pdf = (string) file_get_contents(base_path('resources/views/reports/contingencies-pdf.blade.php'));
 
         $this->assertStringNotContainsString('trazabilidad', mb_strtolower($dashboard));
-        $this->assertStringContainsString('Trazabilidad de origen', $expedient);
-        $this->assertStringContainsString('trazabilidad histórica', $expedient);
+        $this->assertStringNotContainsString('Trazabilidad de origen', $expedient);
+        $this->assertStringNotContainsString('Registro consolidado del evento y su trazabilidad histórica.', $expedient);
+        $this->assertStringContainsString('hasInformativeContingencyDescription(contingency.description)', $expedient);
         $this->assertStringContainsString('trazabilidad', mb_strtolower($reports));
         $this->assertStringNotContainsString('Datos de demostración para fines académicos.', $pdf);
         $this->assertStringNotContainsString('Los valores presentados son sintéticos y agregados.', $pdf);
@@ -112,16 +113,14 @@ class OperationalInterfaceContentTest extends TestCase
     public function test_qa_access_and_download_safeguards_are_present(): void
     {
         $login = (string) file_get_contents(base_path('resources/js/Pages/Auth/Login.tsx'));
-        $registration = (string) file_get_contents(base_path('resources/js/Pages/Auth/Register.tsx'));
         $reports = (string) file_get_contents(base_path('resources/js/Pages/Reports/Index.tsx'));
 
         $this->assertStringContainsString('new FormData(event.currentTarget)', $login);
         $this->assertStringContainsString('type="submit"', $login);
         $this->assertStringContainsString('Ingresando…', $login);
 
-        $this->assertStringContainsString("route('register')", $login);
-        $this->assertStringContainsString('Crear cuenta de consulta', $registration);
-        $this->assertStringContainsString('La cuenta durará siete días', $registration);
+        $this->assertStringNotContainsString("route('register')", $login);
+        $this->assertStringNotContainsString('Crear cuenta de consulta', $login);
 
         $this->assertStringContainsString("fetch(exportUrl('reports.csv')", $reports);
         $this->assertStringContainsString('URL.createObjectURL', $reports);
@@ -169,7 +168,6 @@ class OperationalInterfaceContentTest extends TestCase
         $guestLayout = (string) file_get_contents(base_path('resources/js/Layouts/GuestLayout.tsx'));
         $dashboard = (string) file_get_contents(base_path('resources/js/Pages/Dashboard.tsx'));
         $detail = (string) file_get_contents(base_path('resources/js/Pages/Contingencies/Show.tsx'));
-        $registration = (string) file_get_contents(base_path('resources/js/Pages/Auth/Register.tsx'));
         $reports = (string) file_get_contents(base_path('resources/js/Pages/Reports/Index.tsx'));
         $reportPdf = (string) file_get_contents(base_path('resources/views/reports/contingencies-pdf.blade.php'));
 
@@ -181,8 +179,8 @@ class OperationalInterfaceContentTest extends TestCase
         $this->assertStringContainsString("assetUrl from '@/assetUrl'", $authenticatedLayout);
         $this->assertStringContainsString('meta[name="asset-base-url"]', $assetHelper);
         $this->assertStringNotContainsString('src="/images/', $authenticatedLayout);
-        $this->assertStringContainsString('Todos los campos son obligatorios.', $registration);
-        $this->assertStringContainsString('apóstrofos', $registration);
+        $this->assertStringContainsString('<polyline points={linePoints}', $dashboard);
+        $this->assertStringNotContainsString('barWidth', $dashboard);
         $this->assertStringContainsString('auth.permissions.viewMap &&', $detail);
         $this->assertStringNotContainsString('La búsqueda utiliza coincidencias parciales', $dashboard);
         $this->assertStringContainsString('Hasta 12 fechas con actividad', $dashboard);

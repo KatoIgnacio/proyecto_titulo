@@ -24,7 +24,7 @@ Proyecto de título desarrollado para optar al título profesional de Ingeniero 
 
 ## Ejecución local
 
-La aplicación principal se encuentra en la carpeta `luzparral-app`.
+La aplicación principal se encuentra en la carpeta `luzparral-app`. El prototipo previo CIOP_WEB se conserva en el historial de Git (commit `1f22822`). CIOP_DATA corresponde a archivos de referencia mantenidos fuera del repositorio. Ninguno es una dependencia de ejecución.
 
 Para ejecutarla se requiere PHP, Composer, Node.js, npm y una base de datos MySQL configurada.
 
